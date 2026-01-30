@@ -7,7 +7,8 @@ cozinha_bp = Blueprint("cozinha", __name__, url_prefix="/cozinha")
 @cozinha_bp.route("/")
 def cozinha():
     conn = get_connection()
-    pedidos = conn.execute(
+    # 1. Buscamos todos os pedidos em preparo
+    pedidos_rows = conn.execute(
         """
         SELECT id, codigo, total
         FROM pedidos
@@ -15,8 +16,29 @@ def cozinha():
         ORDER BY id
         """
     ).fetchall()
+    
+    pedidos_com_itens = []
+    
+    # 2. Para cada pedido, buscamos os itens e suas observações
+    for pedido in pedidos_rows:
+        itens = conn.execute(
+            """
+            SELECT nome, observacao 
+            FROM itens_pedido 
+            WHERE pedido_id = ?
+            """, (pedido['id'],)
+        ).fetchall()
+        
+        # Criamos um dicionário combinando os dados do pedido com seus itens
+        pedidos_com_itens.append({
+            'id': pedido['id'],
+            'codigo': pedido['codigo'],
+            'total': pedido['total'],
+            'itens': itens
+        })
+        
     conn.close()
-    return render_template("cozinha/index.html", pedidos=pedidos)
+    return render_template("cozinha/index.html", pedidos=pedidos_com_itens)
 
 @cozinha_bp.route("/pronto/<int:pedido_id>")
 def marcar_pronto(pedido_id):
@@ -35,7 +57,6 @@ def marcar_pronto(pedido_id):
     conn.commit()
     conn.close()
     return redirect("/cozinha")
-
 
 @cozinha_bp.route("/entregar/<int:pedido_id>", methods=["POST"])
 def entregar(pedido_id):

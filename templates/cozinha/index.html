@@ -1,29 +1,108 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-br">
 <head>
-    <title>Cozinha</title>
+    <meta charset="UTF-8">
+    <title>Painel da Cozinha</title>
+    <style>
+        body { font-family: sans-serif; background: #121212; color: white; padding: 20px; }
+        h1 { text-align: center; color: #ffcc00; }
+        
+        .grid-pedidos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card-pedido {
+            background: #1e1e1e;
+            border: 2px solid #333;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .codigo { font-size: 2.5rem; font-weight: bold; color: #ffcc00; margin: 0; }
+        
+        .lista-itens { list-style: none; padding: 0; margin: 0 flex-grow: 1; }
+        .item { font-size: 1.2rem; margin-bottom: 10px; padding: 5px; background: #2d2d2d; border-radius: 5px; }
+        
+        /* Estilo para o "SEM ALGUMA COISA" */
+        .obs {
+            display: block;
+            color: #ff4444;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        .btn-pronto {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            transition: 0.2s;
+        }
+
+        .btn-pronto:hover { background: #218838; transform: scale(1.02); }
+    </style>
 </head>
 <body>
-    <h1>Pedidos em preparo</h1>
+    <h1>Pedidos em Preparo</h1>
 
-    {% for p in pedidos %}
-        <div style="border:1px solid #000; padding:10px; margin:10px;">
-            <h2>Código: {{ p.codigo }}</h2>
-            <p>Total: R$ {{ p.total }}</p>
+    <div class="grid-pedidos">
+        {% for p in pedidos %}
+            <div class="card-pedido">
+                <div class="header-card">
+                    <h2 class="codigo">#{{ p.codigo }}</h2>
+                    <span style="color: #888;">ID: {{ p.id }}</span>
+                </div>
 
-            <a href="/cozinha/pronto/{{ p.id }}">
-                <button style="font-size:20px;">
-                    Marcar como pronto
-                </button>
-            </a>
-        </div>
-    {% else %}
-        <p>Nenhum pedido em preparo</p>
-    {% endfor %}
-<script>
-  setInterval(() => {
-    window.location.reload();
-  }, 5000); // 5 segundos
-</script>
+                <ul class="lista-itens">
+                    {% for item in p.itens %}
+                        <li class="item">
+                            1x <strong>{{ item.nome }}</strong>
+                            {% if item.observacao %}
+                                <span class="obs">⚠️ {{ item.observacao }}</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <p style="color: #ffcc00; font-weight: bold;">Total: R$ {{ "%.2f"|format(p.total|float) }}</p>
+
+                <a href="/cozinha/pronto/{{ p.id }}" style="text-decoration: none;">
+                    <button class="btn-pronto">MARCAR COMO PRONTO</button>
+                </a>
+            </div>
+        {% else %}
+            <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+                <p style="font-size: 1.5rem; color: #666;">Nenhum pedido na fila.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        // Atualiza a tela a cada 5 segundos para checar novos pedidos
+        setInterval(() => {
+            window.location.reload();
+        }, 5000);
+    </script>
 </body>
 </html>

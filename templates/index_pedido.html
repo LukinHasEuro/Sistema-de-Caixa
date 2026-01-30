@@ -28,7 +28,7 @@
         .container {
             width: 100%;
             max-width: 600px;
-            padding-bottom: 120px; /* Espaço para o rodapé fixo */
+            padding-bottom: 120px;
         }
 
         .header-pedido {
@@ -56,16 +56,6 @@
 
         .btn-cancelar:hover { background: var(--danger); color: white; }
 
-        .erro-msg {
-            background: var(--danger);
-            color: white;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            text-align: center;
-            font-weight: bold;
-        }
-
         /* Itens do Cardápio */
         .item-card {
             background: var(--card-bg);
@@ -83,11 +73,26 @@
         .item-card.selected {
             border-color: var(--primary);
             background: #383838;
-            box-shadow: 0 0 15px rgba(255, 204, 0, 0.1);
         }
 
         .checkbox-container { margin-right: 20px; }
-        .item-card input[type="checkbox"] { width: 25px; height: 25px; accent-color: var(--primary); pointer-events: none; }
+        
+        .fake-checkbox {
+            width: 25px;
+            height: 25px;
+            border: 2px solid #555;
+            border-radius: 5px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .item-card.selected .fake-checkbox {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
         .item-info { flex-grow: 1; }
         .item-nome { font-size: 1.25rem; font-weight: bold; display: block; margin-bottom: 5px; }
         .item-preco { color: var(--primary); font-size: 1.1rem; font-weight: bold; }
@@ -101,13 +106,7 @@
             border: 1px solid #444;
         }
 
-        .pagamento-section h3 {
-            margin-top: 0;
-            color: var(--primary);
-            font-size: 1.1rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
+        .pagamento-section h3 { margin-top: 0; color: var(--primary); }
 
         .metodo-option {
             display: flex;
@@ -118,14 +117,6 @@
             margin-bottom: 10px;
             cursor: pointer;
             border: 2px solid transparent;
-            transition: 0.2s;
-        }
-
-        .metodo-option input[type="radio"] {
-            margin-right: 15px;
-            width: 20px;
-            height: 20px;
-            accent-color: var(--primary);
         }
 
         .metodo-option:has(input:checked) {
@@ -133,14 +124,63 @@
             background: #2a3a2a;
         }
 
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 200;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 10% auto;
+            padding: 25px;
+            border-radius: 20px;
+            width: 85%;
+            max-width: 400px;
+            border: 2px solid var(--primary);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .ingrediente-opt {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background: #383838;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+        }
+
+        .check-ing { width: 22px; height: 22px; accent-color: var(--success); }
+
+        .btn-confirmar-ing {
+            background: var(--primary);
+            color: var(--dark);
+            border: none;
+            padding: 18px;
+            width: 100%;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
         /* Rodapé */
         .footer {
             position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
+            bottom: 0; left: 0; width: 100%;
             background: rgba(26, 26, 26, 0.98);
-            backdrop-filter: blur(10px);
             padding: 20px;
             box-sizing: border-box;
             display: flex;
@@ -153,18 +193,14 @@
             background: var(--primary);
             color: var(--dark);
             border: none;
-            padding: 18px 40px;
+            padding: 18px;
             font-size: 1.3rem;
             font-weight: bold;
             border-radius: 50px;
             cursor: pointer;
             width: 100%;
             max-width: 450px;
-            box-shadow: 0 5px 15px rgba(255, 204, 0, 0.3);
-            transition: 0.2s;
         }
-
-        .btn-finalizar:hover { transform: translateY(-2px); filter: brightness(1.1); }
     </style>
 </head>
 <body>
@@ -172,45 +208,37 @@
     <div class="container">
         <header class="header-pedido">
             <h1>📋 Cardápio</h1>
-            <a href="/pedido/" class="btn-cancelar" onclick="return confirm('Deseja cancelar o pedido?')">CANCELAR</a>
+            <a href="/pedido/" class="btn-cancelar" onclick="return confirm('Deseja cancelar?')">CANCELAR</a>
         </header>
-
-        {% if request.args.get("erro") == "pedido_vazio" %}
-            <div class="erro-msg">⚠️ Selecione pelo menos um item!</div>
-        {% endif %}
 
         <form method="post" action="/pedido/criar" id="formPedido">
             <div class="itens-lista">
                 {% for item in itens %}
-                    <label class="item-card">
-                        <div class="checkbox-container">
-                            <input type="checkbox" name="item" value="{{ item.nome }}|{{ item.preco }}">
-                        </div>
-                        <div class="item-info">
-                            <span class="item-nome">{{ item.nome }}</span>
-                            <span class="item-preco">R$ {{ "%.2f"|format(item.preco|float) }}</span>
-                        </div>
-                    </label>
+                <div class="item-card" id="card-{{ loop.index }}" 
+                     onclick="cliqueItem('{{ item.nome }}', '{{ item.preco }}', '{{ item.ingredientes|join(',') }}', 'card-{{ loop.index }}')">
+                    
+                    <div class="checkbox-container">
+                        <input type="checkbox" name="item" class="input-hidden-final" style="display:none">
+                        <div class="fake-checkbox"></div>
+                    </div>
+
+                    <div class="item-info">
+                        <span class="item-nome">{{ item.nome }}</span>
+                        <span class="item-preco">R$ {{ "%.2f"|format(item.preco|float) }}</span>
+                    </div>
+                </div>
                 {% endfor %}
             </div>
 
             <div class="pagamento-section">
                 <h3>Forma de Pagamento</h3>
-                
                 <label class="metodo-option">
                     <input type="radio" name="metodo_pagamento" value="pix" checked>
-                    <div>
-                        <strong>📱 PIX</strong><br>
-                        <small style="color: #aaa;">Pague agora pelo celular</small>
-                    </div>
+                    <div style="margin-left: 10px;"><strong>📱 PIX</strong></div>
                 </label>
-
                 <label class="metodo-option">
                     <input type="radio" name="metodo_pagamento" value="dinheiro">
-                    <div>
-                        <strong>Dinheiro</strong><br>
-                        <small style="color: #aaa;">Pague ao retirar no balcão (chame um atendente para finalizar o pedido.)</small>
-                    </div>
+                    <div style="margin-left: 10px;"><strong>💵 Dinheiro (Balcão)</strong></div>
                 </label>
             </div>
 
@@ -220,25 +248,83 @@
         </form>
     </div>
 
-    <script>
-        // Clique no Card para selecionar item
-        document.querySelectorAll('.item-card').forEach(card => {
-            card.addEventListener('click', function(e) {
-                const checkbox = this.querySelector('input[type="checkbox"]');
-                checkbox.checked = !checkbox.checked;
-                this.classList.toggle('selected', checkbox.checked);
-            });
-        });
+    <div id="modalIngredientes" class="modal">
+        <div class="modal-content">
+            <h2 id="nomeItemModal" style="color:var(--primary); margin:0 0 15px 0;"></h2>
+            <p style="color:#aaa; margin-bottom:20px;">Desmarque o que deseja retirar:</p>
+            <div id="listaIngredientes"></div>
+            <button type="button" class="btn-confirmar-ing" onclick="confirmarIngredientes()">ADICIONAR</button>
+        </div>
+    </div>
 
-        // Validação do Formulário
+    <script>
+        let itemAtual = null;
+
+        function cliqueItem(nome, preco, ingredientesStr, cardId) {
+            const card = document.getElementById(cardId);
+            const checkbox = card.querySelector('.input-hidden-final');
+
+            if (card.classList.contains('selected')) {
+                card.classList.remove('selected');
+                checkbox.checked = false;
+                checkbox.value = "";
+                return;
+            }
+
+            // Se não tem ingredientes ou a string está vazia
+            if (!ingredientesStr || ingredientesStr.trim() === "") {
+                selecionarDireto(card, checkbox, nome, preco);
+            } else {
+                itemAtual = { nome, preco, card, checkbox, ingredientes: ingredientesStr.split(',') };
+                abrirModal();
+            }
+        }
+
+        function abrirModal() {
+            document.getElementById('nomeItemModal').innerText = itemAtual.nome;
+            const lista = document.getElementById('listaIngredientes');
+            lista.innerHTML = '';
+
+            itemAtual.ingredientes.forEach(ing => {
+                lista.innerHTML += `
+                    <label class="ingrediente-opt">
+                        <span>${ing}</span>
+                        <input type="checkbox" checked class="check-ing" value="${ing}">
+                    </label>
+                `;
+            });
+            document.getElementById('modalIngredientes').style.display = 'block';
+        }
+
+        function confirmarIngredientes() {
+            const checks = document.querySelectorAll('.check-ing');
+            let removidos = [];
+            checks.forEach(c => { if (!c.checked) removidos.push(c.value); });
+
+            const obs = removidos.length > 0 ? "SEM: " + removidos.join(', ') : "";
+            selecionarDireto(itemAtual.card, itemAtual.checkbox, itemAtual.nome, itemAtual.preco, obs);
+            document.getElementById('modalIngredientes').style.display = 'none';
+        }
+
+        function selecionarDireto(card, checkbox, nome, preco, obs = "") {
+            card.classList.add('selected');
+            checkbox.checked = true;
+            checkbox.value = `${nome}|${preco}|${obs}`;
+        }
+
         document.getElementById('formPedido').onsubmit = function() {
-            const itensSelecionados = document.querySelectorAll("input[name='item']:checked");
-            if (itensSelecionados.length === 0) {
-                alert("Seu carrinho está vazio!");
+            const selecionados = document.querySelectorAll(".input-hidden-final:checked");
+            if (selecionados.length === 0) {
+                alert("Selecione pelo menos um item!");
                 return false;
             }
             return true;
         };
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('modalIngredientes');
+            if (event.target == modal) modal.style.display = "none";
+        }
     </script>
 </body>
 </html>

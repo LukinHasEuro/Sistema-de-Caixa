@@ -1,11 +1,13 @@
 import os
 import time
+import textwrap
 from fpdf import FPDF
 
 # ==========================================
 # CONFIGURAÇÃO DE IMPRESSÃO
 # ==========================================
 MODO_TESTE = True  # True: Salva PDF (Teste) | False: Envia para a Impressora
+LARGURA_MAX_CARACTERES = 32 #
 # ==========================================
 
 def enviar_para_spooler(conteudo):
@@ -17,7 +19,8 @@ def enviar_para_spooler(conteudo):
         try:
             hJob = win32print.StartDocPrinter(hPrinter, 1, ("Ticket Pedido", None, "RAW"))
             win32print.StartPagePrinter(hPrinter)
-            win32print.WritePrinter(hPrinter, conteudo.encode('utf-8'))
+            
+            win32print.WritePrinter(hPrinter, conteudo.encode('cp850', errors='replace'))
             win32print.EndPagePrinter(hPrinter)
             win32print.EndDocPrinter(hPrinter)
         finally:
@@ -33,9 +36,10 @@ def salvar_em_pdf(conteudo, sufixo, codigo):
         if not os.path.exists("impressoes_teste"):
             os.makedirs("impressoes_teste")
         
-        pdf = FPDF(format=(80, 150))
+        # Aumentamos um pouco a altura para suportar textos longos
+        pdf = FPDF(format=(80, 200)) 
         pdf.add_page()
-        pdf.set_font("Courier", size=10)
+        pdf.set_font("Courier", size=9) # Fonte levemente menor para garantir encaixe
         
         for linha in conteudo.split('\n'):
             pdf.cell(0, 5, txt=linha, ln=True, align='L')
@@ -45,13 +49,10 @@ def salvar_em_pdf(conteudo, sufixo, codigo):
     except Exception as e:
         print(f"ERRO AO GERAR PDF: {e}")
 
-def imprimir_codigo(codigo):
-    # Log de registro temporal
+def imprimir_codigo(codigo, itens_pedido):
     hora_atual = time.strftime('%H:%M:%S')
-    with open("log_impressoes.txt", "a") as f:
-        f.write(f"[{hora_atual}] Pedido: {codigo} (Teste: {MODO_TESTE})\n")
-
-    # --- MONTAGEM DAS VIAS ---
+    
+    # --- MONTAGEM DA VIA DO CLIENTE ---
     via_cliente =  "==========================\n"
     via_cliente += "      VIA DO CLIENTE      \n"
     via_cliente += "==========================\n\n"
@@ -60,20 +61,37 @@ def imprimir_codigo(codigo):
     via_cliente += f" Hora: {hora_atual}\n"
     via_cliente += "--------------------------\n\n\n\n"
 
+    # --- MONTAGEM DA VIA DA COZINHA ---
     via_cozinha =  "==========================\n"
     via_cozinha += "     VIA DA COZINHA       \n"
     via_cozinha += "==========================\n\n"
     via_cozinha += f"    PEDIDO:   {codigo}    \n\n"
+    via_cozinha += "DETALHES DO PEDIDO:\n"
     via_cozinha += "--------------------------\n"
-    via_cozinha += "  Verifique o pagamento   \n"
+    
+    for item in itens_pedido:
+        nome = item[0]
+        obs = item[1]
+        
+        # Nome do item
+        via_cozinha += f"1x {nome}\n"
+        
+        # Tratamento de Observação Longa
+        if obs and obs.strip():
+            texto_obs = f"SEM: {obs.upper()}"
+            # O textwrap quebra a linha em no máximo X caracteres
+            linhas_wrap = textwrap.wrap(texto_obs, width=LARGURA_MAX_CARACTERES - 6)
+            for linha in linhas_wrap:
+                via_cozinha += f"   >>> {linha}\n"
+    
+    via_cozinha += "--------------------------\n"
+    via_cozinha += f" Hora: {hora_atual}\n"
     via_cozinha += "==========================\n\n\n\n"
 
     if MODO_TESTE:
-        print(f"MODO_TESTE: Gerando PDFs para a senha {codigo}...")
         salvar_em_pdf(via_cliente, "CLIENTE", codigo)
         salvar_em_pdf(via_cozinha, "COZINHA", codigo)
     else:
-        print(f"IMPRESSORA REAL: Enviando vias do pedido {codigo}...")
         enviar_para_spooler(via_cliente)
-        time.sleep(0.5) # Pausa para evitar conflito no buffer
+        time.sleep(0.5) 
         enviar_para_spooler(via_cozinha)

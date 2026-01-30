@@ -11,6 +11,7 @@ def init_db():
     conn = get_connection()
     cur = conn.cursor()
 
+    # Tabela de Pedidos (Cérebro do sistema)
     cur.execute("""
         CREATE TABLE IF NOT EXISTS pedidos (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -22,15 +23,17 @@ def init_db():
         )
     """)
 
+    # Tabela de Itens (Onde entram os lanches e as OBSERVAÇÕES)
     cur.execute("""
         CREATE TABLE IF NOT EXISTS itens_pedido (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             pedido_id INTEGER NOT NULL,
             nome TEXT NOT NULL,
-            preco REAL NOT NULL
+            preco REAL NOT NULL,
+            observacao TEXT, -- AQUI VAI O "SEM TOMATE", "SEM CEBOLA"
+            FOREIGN KEY (pedido_id) REFERENCES pedidos (id)
         )
     """)
-
+    
     conn.commit()
     conn.close()
-
