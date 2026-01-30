@@ -1,0 +1,35 @@
+<h1>Escolha seu pedido</h1>
+
+{% if request.args.get("erro") == "pedido_vazio" %}
+  <p style="color: red;">
+    ⚠️ Selecione pelo menos um item antes de finalizar o pedido
+  </p>
+{% endif %}
+
+<form method="post" action="/pedido/criar" onsubmit="return validarPedido()">
+  {% for item in itens %}
+    <label>
+      <input
+        type="checkbox"
+        name="item"
+        value="{{ item.nome }}|{{ item.preco }}"
+      >
+      {{ item.nome }} - R$ {{ item.preco }}
+    </label>
+    <br>
+  {% endfor %}
+
+  <br>
+  <button type="submit">Finalizar Pedido</button>
+</form>
+
+<script>
+function validarPedido() {
+  const itens = document.querySelectorAll("input[name='item']:checked");
+  if (itens.length === 0) {
+    alert("Selecione pelo menos um item!");
+    return false;
+  }
+  return true;
+}
+</script>

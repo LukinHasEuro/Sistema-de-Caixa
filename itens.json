@@ -1,0 +1,22 @@
+[
+    {
+        "nome": "X-Burguer",
+        "preco": 10.0
+    },
+    {
+        "nome": "X-Salada",
+        "preco": 12.0
+    },
+    {
+        "nome": "Refrigerante",
+        "preco": 5.0
+    },
+    {
+        "nome": "Batata Frita",
+        "preco": 7.0
+    },
+    {
+        "nome": "Hamburguer de Siri",
+        "preco": 20.0
+    }
+]

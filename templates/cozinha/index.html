@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cozinha</title>
+</head>
+<body>
+    <h1>Pedidos em preparo</h1>
+
+    {% for p in pedidos %}
+        <div style="border:1px solid #000; padding:10px; margin:10px;">
+            <h2>Código: {{ p.codigo }}</h2>
+            <p>Total: R$ {{ p.total }}</p>
+
+            <a href="/cozinha/pronto/{{ p.id }}">
+                <button style="font-size:20px;">
+                    Marcar como pronto
+                </button>
+            </a>
+        </div>
+    {% else %}
+        <p>Nenhum pedido em preparo</p>
+    {% endfor %}
+<script>
+  setInterval(() => {
+    window.location.reload();
+  }, 5000); // 5 segundos
+</script>
+</body>
+</html>

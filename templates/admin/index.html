@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Administração</title>
+</head>
+<body>
+
+  <h1>Administração do Sistema</h1>
+
+  <form action="/admin/limpar" method="post"
+        onsubmit="return confirm('Tem certeza que deseja limpar pedidos finalizados?')">
+    <button type="submit">
+       Limpar pedidos entregues/cancelados
+    </button>
+  </form>
+
+  <hr>
+
+  <p style="color: gray;">
+    Use esta página com cuidado.
+  </p>
+
+</body>
+</html>
