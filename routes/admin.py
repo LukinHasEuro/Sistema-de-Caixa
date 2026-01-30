@@ -16,6 +16,15 @@ def editar_itens():
     
     return render_template("admin/editar_itens.html", conteudo=conteudo)
 
+@admin_bp.route("/")
+def index():
+    conn = get_connection()
+    resultado = conn.execute("SELECT SUM(total) FROM pedidos WHERE status != 'cancelado'").fetchone()
+    total_vendas = resultado[0] if resultado[0] else 0
+    conn.close()
+    
+    return render_template("admin/index.html", total_vendas=total_vendas)
+
 @admin_bp.route("/itens/salvar", methods=["POST"])
 def salvar_itens():
     novo_conteudo = request.form.get("conteudo")
