@@ -1,0 +1,19 @@
+<body style="background:#1a1a1a; color:white; font-family:sans-serif; text-align:center; padding-top:50px;">
+    <div style="max-width:400px; margin:auto; background:#2d2d2d; padding:30px; border-radius:20px;">
+        <h1 style="color:#ffcc00;">Pagamento por Dinheiro</h1>
+        <p>Valor a pagar:</p>
+        <h2 style="font-size:3rem; margin:10px 0;">R$ {{ "%.2f"|format(valor) }}</h2>
+        
+        <div style="background:#444; padding:15px; border-radius:10px; margin:20px 0;">
+            <p><strong>Dirija-se ao balcão</strong> e informe a <strong>senha</strong> do seu pedido.</p>
+        </div>
+
+        <p style="font-size:0.9rem; color:#888;">Após o atendente confirmar o pagamento, ele clicará no botão abaixo.</p>
+
+        <a href="/pagamento/confirmar/{{ pedido_id }}" style="text-decoration:none;">
+            <button style="background:#28a745; color:white; border:none; padding:20px; width:100%; border-radius:15px; font-weight:bold; font-size:1.1rem; cursor:pointer;">
+                CONFIRMAR PAGAMENTO
+            </button>
+        </a>
+    </div>
+</body>

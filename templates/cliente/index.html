@@ -1,35 +1,153 @@
-<h1>Escolha seu pedido</h1>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio Digital</title>
+    <style>
+        :root {
+            --primary: #ffcc00;
+            --dark: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text: #ffffff;
+        }
 
-{% if request.args.get("erro") == "pedido_vazio" %}
-  <p style="color: red;">
-    ⚠️ Selecione pelo menos um item antes de finalizar o pedido
-  </p>
-{% endif %}
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
 
-<form method="post" action="/pedido/criar" onsubmit="return validarPedido()">
-  {% for item in itens %}
-    <label>
-      <input
-        type="checkbox"
-        name="item"
-        value="{{ item.nome }}|{{ item.preco }}"
-      >
-      {{ item.nome }} - R$ {{ item.preco }}
-    </label>
-    <br>
-  {% endfor %}
+        h1 { color: var(--primary); margin-bottom: 30px; }
 
-  <br>
-  <button type="submit">Finalizar Pedido</button>
-</form>
+        .container { width: 100%; max-width: 600px; }
 
-<script>
-function validarPedido() {
-  const itens = document.querySelectorAll("input[name='item']:checked");
-  if (itens.length === 0) {
-    alert("Selecione pelo menos um item!");
-    return false;
-  }
-  return true;
-}
-</script>
+        .item-card {
+            background: var(--card-bg);
+            margin-bottom: 12px;
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s, border 0.2s;
+            border: 2px solid transparent;
+            user-select: none;
+        }
+
+        .item-card:hover { transform: scale(1.02); }
+
+        /* Quando o checkbox interno está marcado, o card brilha */
+        .item-card.selected {
+            border-color: var(--primary);
+            background: #3d3d3d;
+        }
+
+        .item-card input[type="checkbox"] {
+            width: 25px;
+            height: 25px;
+            margin-right: 15px;
+            accent-color: var(--primary);
+        }
+
+        .item-info { flex-grow: 1; }
+        .item-nome { font-size: 1.2rem; font-weight: bold; display: block; }
+        .item-preco { color: var(--primary); font-size: 1.1rem; }
+
+        /* Botão Finalizar */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #111;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-finalizar {
+            background: var(--primary);
+            color: var(--dark);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 400px;
+            transition: filter 0.2s;
+        }
+
+        .btn-finalizar:hover { filter: brightness(1.1); }
+
+        .erro-msg {
+            background: #ff4444;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* Espaço para o botão fixo não cobrir o último item */
+        .spacer { height: 100px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🍔 Nosso Cardápio</h1>
+
+        {% if request.args.get("erro") == "pedido_vazio" %}
+            <div class="erro-msg">⚠️ Selecione pelo menos um item antes de finalizar!</div>
+        {% endif %}
+
+        <form method="post" action="/pedido/criar" id="formPedido">
+            {% for item in itens %}
+                <label class="item-card" onclick="toggleSelection(this)">
+                    <input type="checkbox" name="item" value="{{ item.nome }}|{{ item.preco }}" onchange="updateStyle(this)">
+                    <div class="item-info">
+                        <span class="item-nome">{{ item.nome }}</span>
+                        <span class="item-preco">R$ {{ "%.2f"|format(item.preco|float) }}</span>
+                    </div>
+                </label>
+            {% endfor %}
+            
+            <div class="spacer"></div>
+
+            <div class="footer">
+                <button type="submit" class="btn-finalizar">Finalizar Pedido</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function updateStyle(checkbox) {
+            const card = checkbox.parentElement;
+            if (checkbox.checked) {
+                card.classList.add('selected');
+            } else {
+                card.classList.remove('selected');
+            }
+        }
+
+        // Validação melhorada
+        document.getElementById('formPedido').onsubmit = function() {
+            const selecionados = document.querySelectorAll("input[name='item']:checked");
+            if (selecionados.length === 0) {
+                alert("Ops! Seu carrinho está vazio. Selecione algo gostoso primeiro! 😋");
+                return false;
+            }
+            return true;
+        };
+    </script>
+</body>
+</html>

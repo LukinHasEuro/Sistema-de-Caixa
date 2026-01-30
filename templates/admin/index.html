@@ -1,27 +1,34 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8">
-  <title>Administração</title>
+    <title>Painel Admin</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f4; padding: 40px; text-align: center; }
+        .stats-grid { display: flex; justify-content: center; gap: 20px; margin-bottom: 30px; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); min-width: 200px; }
+        .valor { font-size: 2.5rem; font-weight: bold; color: #28a745; display: block; }
+        .label { color: #666; text-transform: uppercase; font-size: 0.8rem; }
+        .nav-links a { text-decoration: none; color: #007bff; font-weight: bold; margin: 0 10px; }
+    </style>
 </head>
 <body>
+    <h1>Painel Administrativo</h1>
+    
+    <div class="stats-grid">
+        <div class="card">
+            <span class="label">Faturamento Total</span>
+            <span class="valor">R$ {{ "%.2f"|format(total_vendas) }}</span>
+        </div>
+        <div class="card">
+            <span class="label">Pedidos Realizados</span>
+            <span class="valor">{{ total_pedidos }}</span>
+        </div>
+    </div>
 
-  <h1>Administração do Sistema</h1>
-
-  <form action="/admin/limpar" method="post"
-        onsubmit="return confirm('Tem certeza que deseja limpar pedidos finalizados?')">
-    <button type="submit">
-       Limpar pedidos entregues/cancelados
-    </button>
-  </form>
-
-  <hr>
-  <div style="background: #eee; padding: 20px; border-radius: 10px;">
-    <h2>Faturamento Total: R$ {{ "%.2f"|format(total_vendas) }}</h2>
-  </div>
-  <p style="color: gray;">
-    Use esta página com cuidado.
-  </p>
-
+    <div class="nav-links">
+        <a href="/admin/itens">⚙️ Editar Cardápio</a> |
+        <a href="/cozinha">👨‍🍳 Ir para Cozinha</a> |
+        <a href="/telao">📺 Ver Telão</a>
+    </div>
 </body>
 </html>

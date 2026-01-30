@@ -1,8 +1,9 @@
-from flask import Flask
+from flask import Flask, render_template, redirect, url_for
 from database import init_db
 from routes.pagamento import pagamento_bp
 from routes.telao import telao_bp
 from routes.admin import admin_bp
+import os
 app = Flask(__name__)
 init_db()
 
@@ -20,8 +21,8 @@ app.register_blueprint(pagamento_bp)
 app.register_blueprint(telao_bp)
 app.register_blueprint(admin_bp)
 @app.route("/")
-def home():
-    return "Sistema da Feira rodando "
+def index():
+    return redirect("/pedido/")
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)

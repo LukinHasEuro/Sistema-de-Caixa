@@ -1,6 +1,151 @@
-<h1>Pagamento PIX</h1>
-<img src="/{{ qr }}">
-<br>
-<a href="/pagamento/confirmar/{{ pedido_id }}">
-  <button>Confirmar Pagamento</button>
-</a>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagamento PIX</title>
+    <style>
+        :root {
+            --primary: #00d2ff; /* Cor que lembra tecnologia/pix */
+            --pix-color: #32bcad; /* Cor oficial do PIX */
+            --dark: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 400px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .pix-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .pix-logo {
+            width: 30px;
+            height: 30px;
+            background: var(--pix-color);
+            border-radius: 5px;
+        }
+
+        h1 { font-size: 1.5rem; margin: 0; }
+
+        .qr-container {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
+            display: inline-block;
+        }
+
+        .qr-container img {
+            display: block;
+            width: 100%;
+            max-width: 250px;
+            height: auto;
+        }
+
+        .valor-container {
+            margin-bottom: 25px;
+        }
+
+        .valor-label { color: #888; font-size: 0.9rem; text-transform: uppercase; }
+        .valor-reais { 
+            display: block; 
+            font-size: 2.2rem; 
+            font-weight: bold; 
+            color: var(--pix-color); 
+        }
+
+        .btn-confirmar {
+            background-color: var(--pix-color);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 12px;
+            width: 100%;
+            cursor: pointer;
+            transition: transform 0.2s, filter 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            box-sizing: border-box;
+        }
+
+        .btn-confirmar:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        .instrucoes {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: #aaa;
+            line-height: 1.4;
+        }
+
+        .btn-cancelar {
+            margin-top: 25px;
+            display: inline-block;
+            color: #666;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="pix-header">
+            <div class="pix-logo"></div>
+            <h1>Pagamento Instantâneo</h1>
+        </div>
+
+        <div class="valor-container">
+            <span class="valor-label">Total a pagar</span>
+            <span class="valor-reais">R$ {{ "%.2f"|format(valor|default(0)) }}</span>
+        </div>
+
+        <div class="qr-container">
+            <img src="/{{ qr }}" alt="QR Code PIX">
+        </div>
+
+        <p class="instrucoes">
+            Escaneie o QR Code acima pelo app do seu banco. <br>
+            <strong>Após o pagamento, clique no botão abaixo.</strong>
+        </p>
+
+        <a href="/pagamento/confirmar/{{ pedido_id }}" class="btn-confirmar">
+            JÁ PAGUEI, FINALIZAR!
+        </a>
+
+        <a href="/pedido/fazer" class="btn-cancelar" onclick="return confirm('Se sair agora, o pedido será cancelado. Continuar?')">
+            Voltar e alterar pedido
+        </a>
+    </div>
+
+</body>
+</html>
