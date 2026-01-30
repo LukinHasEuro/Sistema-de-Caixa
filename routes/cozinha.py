@@ -18,11 +18,8 @@ def cozinha():
     conn.close()
     return render_template("cozinha/index.html", pedidos=pedidos)
 
-
-
-
 @cozinha_bp.route("/pronto/<int:pedido_id>")
-def marcar_pronto(pedido_id)
+def marcar_pronto(pedido_id):
     agora_br = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     
     conn = get_connection()
