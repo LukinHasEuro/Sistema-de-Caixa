@@ -18,7 +18,6 @@ timeout /t 2 >nul
 start http://127.0.0.1:5000/admin/
 start "" "backups"
 
-:: 4. Inicia o Flask
 echo.
 echo ------------------------------------------------------
 echo    SERVIDOR RODANDO EM: http://127.0.0.1:5000
