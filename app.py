@@ -7,7 +7,7 @@ import os
 app = Flask(__name__)
 init_db()
 
-# importar rotas
+# Importar rotas
 from routes.cliente import cliente_bp
 from routes.pedido import pedido_bp
 from routes.cozinha import cozinha_bp
