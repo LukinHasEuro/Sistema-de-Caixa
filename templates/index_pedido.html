@@ -174,6 +174,7 @@
             font-size: 1.1rem;
             margin-top: 15px;
             cursor: pointer;
+            transition: background 0.3s;
         }
 
         /* Rodapé */
@@ -271,7 +272,6 @@
                 return;
             }
 
-            // Se não tem ingredientes ou a string está vazia
             if (!ingredientesStr || ingredientesStr.trim() === "") {
                 selecionarDireto(card, checkbox, nome, preco);
             } else {
@@ -289,17 +289,47 @@
                 lista.innerHTML += `
                     <label class="ingrediente-opt">
                         <span>${ing}</span>
-                        <input type="checkbox" checked class="check-ing" value="${ing}">
+                        <input type="checkbox" checked class="check-ing" value="${ing}" onchange="validarLancheVazio()">
                     </label>
                 `;
             });
+            
+            // Reseta o botão ao abrir
+            const btn = document.querySelector('.btn-confirmar-ing');
+            btn.style.background = "var(--primary)";
+            btn.innerText = "ADICIONAR";
+            
             document.getElementById('modalIngredientes').style.display = 'block';
+        }
+
+        function validarLancheVazio() {
+            const qtdMarcados = document.querySelectorAll('.check-ing:checked').length;
+            const btn = document.querySelector('.btn-confirmar-ing');
+            
+            if (qtdMarcados === 0) {
+                btn.style.background = "#666";
+                btn.innerText = "LANCHE VAZIO";
+            } else {
+                btn.style.background = "var(--primary)";
+                btn.innerText = "ADICIONAR";
+            }
         }
 
         function confirmarIngredientes() {
             const checks = document.querySelectorAll('.check-ing');
+            let marcados = [];
             let removidos = [];
-            checks.forEach(c => { if (!c.checked) removidos.push(c.value); });
+
+            checks.forEach(c => { 
+                if (c.checked) marcados.push(c.value);
+                else removidos.push(c.value);
+            });
+
+            // Não deixa adicionar se não houver ingredientes
+            if (marcados.length === 0) {
+                alert("⚠️ O lanche não pode ficar vazio! Deixe pelo menos um ingrediente.");
+                return;
+            }
 
             const obs = removidos.length > 0 ? "SEM: " + removidos.join(', ') : "";
             selecionarDireto(itemAtual.card, itemAtual.checkbox, itemAtual.nome, itemAtual.preco, obs);
@@ -312,10 +342,12 @@
             checkbox.value = `${nome}|${preco}|${obs}`;
         }
 
-        document.getElementById('formPedido').onsubmit = function() {
+        // Não envia se o carrinho estiver vazio
+        document.getElementById('formPedido').onsubmit = function(e) {
             const selecionados = document.querySelectorAll(".input-hidden-final:checked");
             if (selecionados.length === 0) {
-                alert("Selecione pelo menos um item!");
+                alert("🛒 Seu carrinho está vazio! Selecione um item antes de finalizar.");
+                e.preventDefault();
                 return false;
             }
             return true;
