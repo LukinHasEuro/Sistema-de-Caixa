@@ -1,19 +1,86 @@
-<body style="background:#1a1a1a; color:white; font-family:sans-serif; text-align:center; padding-top:50px;">
-    <div style="max-width:400px; margin:auto; background:#2d2d2d; padding:30px; border-radius:20px;">
-        <h1 style="color:#ffcc00;">Pagamento por Dinheiro</h1>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <style>
+        /* BLOQUEIO KIOSK */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            color: white;
+            font-family: sans-serif;
+            overflow: hidden; /* Mata o scroll da página */
+            position: fixed;  /* Impede o "puxar para recarregar" */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none; /* Bloqueia gestos do navegador */
+        }
+
+        .container-pagamento {
+            max-width: 400px;
+            width: 90%;
+            background: #2d2d2d;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .btn-confirmar {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 20px;
+            width: 100%;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.1s;
+        }
+
+        .btn-confirmar:active {
+            transform: scale(0.98);
+            filter: brightness(1.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-pagamento">
+        <h1 style="color:#ffcc00; margin-top:0;">Pagamento por Dinheiro</h1>
         <p>Valor a pagar:</p>
-        <h2 style="font-size:3rem; margin:10px 0;">R$ {{ "%.2f"|format(valor) }}</h2>
+        <h2 style="font-size:3.5rem; margin:10px 0; color: #fff;">R$ {{ "%.2f"|format(valor) }}</h2>
         
-        <div style="background:#444; padding:15px; border-radius:10px; margin:20px 0;">
-            <p><strong>Dirija-se ao balcão</strong> e informe a <strong>senha</strong> do seu pedido.</p>
+        <div style="background:#444; padding:15px; border-radius:10px; margin:25px 0; border: 1px solid #555;">
+            <p style="margin:0; line-height: 1.5;">
+                <strong>Dirija-se ao balcão</strong> e informe a <strong>senha</strong> do seu pedido.
+            </p>
         </div>
 
-        <p style="font-size:0.9rem; color:#888;">Após o atendente confirmar o pagamento, ele clicará no botão abaixo.</p>
+        <p style="font-size:0.9rem; color:#888; margin-bottom: 20px;">
+            Após o atendente confirmar o pagamento, ele clicará no botão abaixo.
+        </p>
 
         <a href="/pagamento/confirmar/{{ pedido_id }}" style="text-decoration:none;">
-            <button style="background:#28a745; color:white; border:none; padding:20px; width:100%; border-radius:15px; font-weight:bold; font-size:1.1rem; cursor:pointer;">
+            <button class="btn-confirmar">
                 CONFIRMAR PAGAMENTO
             </button>
         </a>
     </div>
+
+    <script>
+        document.addEventListener('touchmove', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+        document.addEventListener('contextmenu', e => e.preventDefault());
+    </script>
 </body>
+</html>

@@ -85,28 +85,81 @@ def confirmar(pedido_id):
         lista_html += "</li>"
 
     return f"""
-    <div style="text-align:center; font-family:sans-serif; padding:40px 20px; background:#1a1a1a; color:white; min-height:100vh;">
-        <h1 style="color:#ffcc00; margin-bottom:10px;">✅ Pedido Confirmado!</h1>
-        <p style="color:#aaa;">Seu pedido foi enviado para a cozinha.</p>
-        
-        <div style="margin:30px auto; width:220px; background:#2d2d2d; padding:20px; border-radius:15px; border:2px solid #ffcc00; box-shadow: 0 0 20px rgba(255,204,0,0.2);">
-            <span style="font-size:1rem; display:block; color:#888; letter-spacing:1px;">SUA SENHA</span>
-            <span style="font-size:80px; font-weight:bold; color:#ffcc00; line-height:1;">{codigo}</span>
+    <!DOCTYPE html>
+    <html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="theme-color" content="#1a1a1a">
+        <style>
+            html, body {{
+                margin: 0; padding: 0; width: 100%; height: 100%;
+                background: #1a1a1a; color: white; font-family: sans-serif;
+                overflow: hidden; position: fixed; overscroll-behavior-y: none;
+            }}
+            .main-container {{
+                text-align: center; padding: 40px 20px;
+                height: 100vh; display: flex; flex-direction: column;
+                align-items: center; justify-content: center; box-sizing: border-box;
+            }}
+            .senha-box {{
+                margin: 20px auto; width: 240px; background: #2d2d2d;
+                padding: 25px; border-radius: 20px; border: 3px solid #ffcc00;
+                box-shadow: 0 0 30px rgba(255,204,0,0.15);
+            }}
+            .resumo-box {{
+                max-width: 400px; width: 90%; background: #252525;
+                padding: 20px; border-radius: 15px; text-align: left;
+                border-left: 5px solid #ffcc00; margin-bottom: 30px;
+            }}
+            .btn-novo {{
+                color: #1a1a1a; background: #ffcc00; text-decoration: none;
+                font-weight: bold; padding: 20px 40px; border-radius: 40px;
+                font-size: 1.2rem; transition: 0.3s;
+            }}
+        </style>
+    </head>
+    <body>
+        <div class="main-container">
+            <h1 style="color:#ffcc00; margin:0; font-size: 2rem;">✅ Pedido Confirmado!</h1>
+            <p style="color:#aaa; font-size: 1.1rem;">Enviado para a cozinha.</p>
+            
+            <div class="senha-box">
+                <span style="font-size:1.1rem; display:block; color:#888; letter-spacing:2px; margin-bottom:10px;">SUA SENHA</span>
+                <span style="font-size:100px; font-weight:bold; color:#ffcc00; line-height:1;">{codigo}</span>
+            </div>
+
+            <div class="resumo-box">
+                <h4 style="margin:0 0 10px 0; color:#888; font-size:0.9rem; text-transform:uppercase;">Resumo:</h4>
+                <ul style="list-style:none; padding:0; margin:0; font-size:1.2rem;">
+                    {lista_html}
+                </ul>
+            </div>
+
+            <p style="color:#888; margin-bottom:30px;">Acompanhe sua senha no painel.</p>
+            
+            <a href="/pedido/" class="btn-novo">NOVO PEDIDO</a>
+            
+            <p style="margin-top:20px; color:#555; font-size:0.8rem;">
+                Retornando em <span id="contagem">15</span>s...
+            </p>
         </div>
 
-        <div style="max-width:350px; margin: 0 auto 30px auto; background:#252525; padding:15px; border-radius:10px; text-align:left; border-left:4px solid #ffcc00;">
-            <h4 style="margin:0 0 10px 0; color:#888; font-size:0.9rem; text-transform:uppercase;">Resumo do Pedido:</h4>
-            <ul style="list-style:none; padding:0; margin:0; font-size:1.1rem;">
-                {lista_html}
-            </ul>
-        </div>
-
-        <p style="color:#888; font-size:0.9rem;">Acompanhe sua senha no painel de chamadas.</p>
-        <br>
-        <a href="/pedido/" style="color:#1a1a1a; background:#ffcc00; text-decoration:none; font-weight:bold; padding:15px 30px; border-radius:30px; display:inline-block;">NOVO PEDIDO</a>
-        
         <script>
-            setTimeout(() => {{ window.location.href = "/pedido/"; }}, 15000);
+            // Bloqueia o "Puxar para recarregar" no tablet
+            document.addEventListener('touchmove', function(e) {{ e.preventDefault(); }}, {{ passive: false }});
+
+            // Contador regressivo visual
+            let tempo = 10;
+            setInterval(() => {{
+                tempo--;
+                if(document.getElementById('contagem'))
+                    document.getElementById('contagem').innerText = tempo;
+                if(tempo <= 0) window.location.href = "/pedido/";
+            }}, 1000);
+
         </script>
-    </div>
+    </body>
+    </html>
     """

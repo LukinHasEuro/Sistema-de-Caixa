@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <meta name="application-name" content="Totem Lanches">
+    <meta name="apple-mobile-web-app-title" content="Totem Lanches">
+
+    <meta name="theme-color" content="#1a1a1a">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bem-vindo ao Nosso Totem</title>
@@ -26,6 +34,16 @@
         @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
     </style>
 </head>
+<script>
+
+    // Bloqueia o arrastar para baixo (refresh)
+    document.addEventListener('touchmove', function(e) {
+        e.preventDefault();
+    }, { passive: false });
+
+    // Bloqueia o menu de "copiar/colar" ao segurar o dedo
+    document.addEventListener('contextmenu', e => e.preventDefault());
+</script>
 <body>
     <div class="hero-img">🍔</div>
     <h1>Bateu aquela fome?</h1>

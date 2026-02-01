@@ -7,13 +7,10 @@ import os
 app = Flask(__name__)
 init_db()
 
-# importar rotas
-# from routes.cliente import cliente_bp
 from routes.pedido import pedido_bp
 from routes.cozinha import cozinha_bp
 from routes.export import export_bp
 
-#app.register_blueprint(cliente_bp)
 app.register_blueprint(pedido_bp)
 app.register_blueprint(cozinha_bp)
 app.register_blueprint(export_bp)
