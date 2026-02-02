@@ -80,7 +80,7 @@ def salvar_backup_excel():
             ws.cell(row=ultima_linha, column=10).font = Font(bold=True, size=12) # Coluna J (Total)
 
         wb.save(caminho)
-        print(f"✅ Backup Excel atualizado. Total: R$ {total_geral:.2f}")
+        print(f"Backup Excel atualizado. Total: R$ {total_geral:.2f}")
         
     except Exception as e:
-        print(f"❌ Erro ao salvar backup: {e}")
+        print(f"Erro ao salvar backup: {e}")

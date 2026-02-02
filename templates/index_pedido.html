@@ -334,44 +334,56 @@
         function abrirModal() {
             document.getElementById('nomeItemModal').innerText = itemAtual.nome;
             const lista = document.getElementById('listaIngredientes');
+
             lista.innerHTML = itemAtual.ingredientes.map(ing => `
-                <label class="ingrediente-opt">
-                    <span>${ing}</span>
-                    <input type="checkbox" checked class="check-ing" value="${ing}">
-                </label>
-            `).join('');
+            <label class="ingrediente-opt">
+                <span>${ing}</span>
+                <input type="checkbox" checked class="check-ing" value="${ing}">
+            </label>
+        `).join('');
+
             document.getElementById('modalIngredientes').style.display = 'block';
+
+            // Lógica Visual: Monitora os cliques nos checkboxes em tempo real
+            const checks = document.querySelectorAll('.check-ing');
+            const btn = document.querySelector('.btn-confirmar-ing');
+
+            checks.forEach(checkbox => {
+                checkbox.addEventListener('change', () => {
+                    const selecionados = document.querySelectorAll('.check-ing:checked').length;
+                    if (selecionados < 2) {
+                        btn.style.opacity = "0.5";
+                        btn.innerText = "ESCOLHA AO MENOS 2";
+                    } else {
+                        btn.style.opacity = "1";
+                        btn.innerText = "ADICIONAR";
+                    }
+                });
+            });
         }
 
         function confirmarIngredientes() {
             const checks = document.querySelectorAll('.check-ing');
-
-            // 1. Conta quantos ingredientes ficaram selecionados
             let selecionados = [];
             let removidos = [];
 
             checks.forEach(c => {
-                if (c.checked) {
-                    selecionados.push(c.value);
-                } else {
-                    removidos.push(c.value);
-                }
+                if (c.checked) selecionados.push(c.value);
+                else removidos.push(c.value);
             });
 
-            // 2. Validação: Se tiver menos de 2, ele avisa e não fecha o modal
+            // Validação de Segurança
             if (selecionados.length < 2) {
-                alert("Ops! O lanche precisa ter pelo menos 2 ingredientes. Escolha o que deseja manter.");
-                return; // Interrompe a função aqui
+                alert("O lanche não pode ficar vazio! Mantenha pelo menos 2 ingredientes.");
+                return;
             }
 
-            // 3. Se passou na validação, prossegue normalmente
             const obs = removidos.length > 0 ? "SEM: " + removidos.join(', ') : "";
             adicionarAoPedido(itemAtual.nome, itemAtual.preco, obs);
             document.getElementById('modalIngredientes').style.display = 'none';
         }
 
         function adicionarAoPedido(nome, preco, obs) {
-            // Verifica se já existe um item com o MESMO nome e MESMA observação
             const itemExistente = carrinho.find(i => i.nome === nome && i.obs === obs);
 
             if (itemExistente) {
@@ -380,7 +392,7 @@
                 carrinho.push({
                     id: Date.now(),
                     nome: nome,
-                    preco: preco,
+                    preco: parseFloat(preco),
                     obs: obs,
                     quantidade: 1
                 });
@@ -413,23 +425,21 @@
             }
 
             carrinho.forEach(item => {
-                // Visual
                 const div = document.createElement('div');
                 div.className = 'item-selecionado';
                 div.innerHTML = `
-                    <div style="flex-grow: 1;">
-                        <span class="qtd-tag">${item.quantidade}x</span>
-                        <strong>${item.nome}</strong>
-                        <span class="obs-text">${item.obs}</span>
-                    </div>
-                    <div style="text-align: right;">
-                        <div style="font-weight: bold; color: var(--primary);">R$ ${(item.preco * item.quantidade).toFixed(2)}</div>
-                        <button type="button" class="btn-remover" onclick="removerItem(${item.id})">Remover</button>
-                    </div>
-                `;
+                <div style="flex-grow: 1;">
+                    <span class="qtd-tag">${item.quantidade}x</span>
+                    <strong>${item.nome}</strong>
+                    <span class="obs-text">${item.obs}</span>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-weight: bold; color: var(--primary);">R$ ${(item.preco * item.quantidade).toFixed(2)}</div>
+                    <button type="button" class="btn-remover" onclick="removerItem(${item.id})">Remover</button>
+                </div>
+            `;
                 container.appendChild(div);
 
-                // Input para o Backend (Nome|Preço|Obs|Quantidade)
                 const input = document.createElement('input');
                 input.type = 'hidden';
                 input.name = 'item';
@@ -438,6 +448,7 @@
             });
         }
 
+        // Fechar modal ao clicar fora dele
         window.onclick = (e) => {
             if (e.target == document.getElementById('modalIngredientes')) {
                 document.getElementById('modalIngredientes').style.display = "none";
