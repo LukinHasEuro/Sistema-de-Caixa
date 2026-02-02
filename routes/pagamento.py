@@ -46,17 +46,15 @@ def confirmar(pedido_id):
         conn.close()
         return "Pedido não encontrado", 404
 
-    # Pegamos o código atual
     codigo_row = pedido['codigo'] if isinstance(pedido, dict) or hasattr(pedido, 'keys') else pedido[0]
 
+    # Busca itens COM QUANTIDADE para impressão e tela
     if not codigo_row or codigo_row == '---':
         codigo = gerar_codigo()
-        cur.execute(
-            "UPDATE pedidos SET status = 'em_preparo', codigo = ? WHERE id = ?", 
-            (codigo, pedido_id)
-        )
+        cur.execute("UPDATE pedidos SET status = 'em_preparo', codigo = ? WHERE id = ?", (codigo, pedido_id))
         
-        cur.execute("SELECT nome, observacao FROM itens_pedido WHERE pedido_id = ?", (pedido_id,))
+        # SQL atualizado para pegar quantidade também
+        cur.execute("SELECT nome, observacao, quantidade FROM itens_pedido WHERE pedido_id = ?", (pedido_id,))
         itens_para_cozinha = cur.fetchall()
         
         conn.commit()
@@ -69,20 +67,26 @@ def confirmar(pedido_id):
         salvar_backup_excel()
     else:
         codigo = codigo_row
-        cur.execute("SELECT nome, observacao FROM itens_pedido WHERE pedido_id = ?", (pedido_id,))
+        cur.execute("SELECT nome, observacao, quantidade FROM itens_pedido WHERE pedido_id = ?", (pedido_id,))
         itens_para_cozinha = cur.fetchall()
     
     conn.close()
 
+    # Monta a lista visual para o cliente no tablet
     lista_html = ""
     for item in itens_para_cozinha:
-        nome = item['nome'] if isinstance(item, dict) or hasattr(item, 'keys') else item[0]
-        obs = item['observacao'] if isinstance(item, dict) or hasattr(item, 'keys') else item[1]
+        if isinstance(item, dict) or hasattr(item, 'keys'):
+            nome, obs, qtd = item['nome'], item['observacao'], item['quantidade']
+        else:
+            nome, obs, qtd = item[0], item[1], item[2]
         
-        lista_html += f"<li style='margin-bottom:5px;'><strong>{nome}</strong>"
+        # Exibe "2x Hamburguer" na tela de confirmação
+        lista_html += f"<li style='margin-bottom:10px;'>{qtd}x <strong>{nome}</strong>"
         if obs and obs.strip():
             lista_html += f" <br><span style='color:#ff4444; font-size:0.9rem;'>({obs})</span>"
         lista_html += "</li>"
+
+    # ... (Restante do seu código HTML permanece o mesmo)
 
     return f"""
     <!DOCTYPE html>

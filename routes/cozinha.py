@@ -19,22 +19,31 @@ def cozinha():
     
     pedidos_com_itens = []
     
-    # 2. Para cada pedido, buscamos os itens e suas observações
+    # 2. Para cada pedido, buscamos os itens, observações e quantidade
     for pedido in pedidos_rows:
-        itens = conn.execute(
+        itens_rows = conn.execute(
             """
-            SELECT nome, observacao 
+            SELECT nome, observacao, quantidade 
             FROM itens_pedido 
             WHERE pedido_id = ?
             """, (pedido['id'],)
         ).fetchall()
+        
+        # Convertemos para lista de dicionários reais para evitar o erro do .get no template/impressão
+        itens_processados = []
+        for item in itens_rows:
+            itens_processados.append({
+                'nome': item['nome'],
+                'observacao': item['observacao'],
+                'quantidade': item['quantidade'] if 'quantidade' in item.keys() else 1
+            })
         
         # Criamos um dicionário combinando os dados do pedido com seus itens
         pedidos_com_itens.append({
             'id': pedido['id'],
             'codigo': pedido['codigo'],
             'total': pedido['total'],
-            'itens': itens
+            'itens': itens_processados
         })
         
     conn.close()

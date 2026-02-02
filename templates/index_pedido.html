@@ -1,24 +1,23 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fazer Pedido - Cardápio Digital</title>
+    <title>Fazer Pedido</title>
     <style>
         :root {
             --primary: #ffcc00;
-            --dark: #1a1a1a;
-            --card-bg: #2d2d2d;
-            --text: #ffffff;
-            --danger: #ff4444;
-            --success: #28a745;
+            --dark: #121212;
+            --card-bg: #1e1e1e;
+            --item-bg: #2a2a2a;
+            --text: #eeeeee;
+            --danger: #ff4d4d;
+            --success: #00c851;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', -apple-system, sans-serif;
             background-color: var(--dark);
             color: var(--text);
             margin: 0;
@@ -30,86 +29,149 @@
 
         .container {
             width: 100%;
-            max-width: 600px;
-            padding-bottom: 120px;
+            max-width: 500px;
+            padding-bottom: 140px;
         }
 
         .header-pedido {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
-            border-bottom: 1px solid #333;
+            margin-bottom: 25px;
             padding-bottom: 15px;
+            border-bottom: 2px solid #333;
         }
 
-        h1 { color: var(--primary); margin: 0; font-size: 1.8rem; }
+        h1 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 1.6rem;
+        }
 
         .btn-cancelar {
-            background: transparent;
+            background: rgba(255, 77, 77, 0.1);
             color: var(--danger);
-            border: 2px solid var(--danger);
-            padding: 8px 15px;
-            border-radius: 8px;
+            border: 1px solid var(--danger);
+            padding: 6px 12px;
+            border-radius: 6px;
             text-decoration: none;
             font-weight: bold;
-            font-size: 0.9rem;
-            transition: 0.2s;
+            font-size: 0.8rem;
+            text-transform: uppercase;
         }
 
-        .btn-cancelar:hover { background: var(--danger); color: white; }
-
-        /* Itens do Cardápio */
+        /* Menu de Itens */
         .item-card {
             background: var(--card-bg);
-            margin-bottom: 15px;
-            padding: 20px;
-            border-radius: 15px;
+            margin-bottom: 12px;
+            padding: 16px;
+            border-radius: 12px;
             display: flex;
+            justify-content: space-between;
             align-items: center;
             cursor: pointer;
-            transition: all 0.2s ease;
-            border: 2px solid transparent;
-            user-select: none;
-        }
-
-        .item-card.selected {
-            border-color: var(--primary);
-            background: #383838;
-        }
-
-        .checkbox-container { margin-right: 20px; }
-        
-        .fake-checkbox {
-            width: 25px;
-            height: 25px;
-            border: 2px solid #555;
-            border-radius: 5px;
             transition: 0.2s;
+            border: 1px solid #333;
+        }
+
+        .item-card:active {
+            transform: scale(0.97);
+            background: #252525;
+        }
+
+        .item-nome {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .item-preco {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .add-badge {
+            background: var(--primary);
+            color: var(--dark);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
         }
 
-        .item-card.selected .fake-checkbox {
-            background: var(--primary);
-            border-color: var(--primary);
-        }
-
-        .item-info { flex-grow: 1; }
-        .item-nome { font-size: 1.25rem; font-weight: bold; display: block; margin-bottom: 5px; }
-        .item-preco { color: var(--primary); font-size: 1.1rem; font-weight: bold; }
-
-        /* SEÇÃO DE PAGAMENTO */
-        .pagamento-section {
-            margin-top: 40px;
-            padding: 20px;
-            background: #252525;
-            border-radius: 15px;
+        /* Seção do Carrinho */
+        .carrinho-section {
+            margin-top: 30px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
             border: 1px solid #444;
         }
 
-        .pagamento-section h3 { margin-top: 0; color: var(--primary); }
+        .carrinho-header {
+            background: #252525;
+            padding: 15px;
+            color: var(--primary);
+            font-weight: bold;
+            border-bottom: 1px solid #444;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lista-carrinho {
+            padding: 10px 15px;
+        }
+
+        .item-selecionado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .item-selecionado:last-child {
+            border-bottom: none;
+        }
+
+        .qtd-tag {
+            background: var(--primary);
+            color: var(--dark);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-right: 8px;
+            font-size: 0.9rem;
+        }
+
+        .obs-text {
+            color: var(--danger);
+            font-size: 0.85rem;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .btn-remover {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Pagamento */
+        .pagamento-section {
+            margin-top: 20px;
+            padding: 0 5px;
+        }
 
         .metodo-option {
             display: flex;
@@ -117,78 +179,24 @@
             background: var(--card-bg);
             padding: 15px;
             border-radius: 10px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             cursor: pointer;
-            border: 2px solid transparent;
+            border: 1px solid #333;
         }
 
-        .metodo-option:has(input:checked) {
-            border-color: var(--success);
-            background: #2a3a2a;
-        }
-
-        /* Modal */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 200;
-            left: 0; top: 0; width: 100%; height: 100%;
-            background-color: rgba(0,0,0,0.85);
-            backdrop-filter: blur(5px);
-        }
-
-        .modal-content {
-            background-color: var(--card-bg);
-            margin: 10% auto;
-            padding: 25px;
-            border-radius: 20px;
-            width: 85%;
-            max-width: 400px;
-            border: 2px solid var(--primary);
-            animation: slideUp 0.3s ease;
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(50px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        .ingrediente-opt {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 15px;
-            background: #383838;
-            margin-bottom: 10px;
-            border-radius: 10px;
-            font-size: 1.1rem;
-        }
-
-        .check-ing { width: 22px; height: 22px; accent-color: var(--success); }
-
-        .btn-confirmar-ing {
-            background: var(--primary);
-            color: var(--dark);
-            border: none;
-            padding: 18px;
-            width: 100%;
-            border-radius: 12px;
-            font-weight: bold;
-            font-size: 1.1rem;
-            margin-top: 15px;
-            cursor: pointer;
-            transition: background 0.3s;
+        .metodo-option input {
+            accent-color: var(--primary);
         }
 
         /* Rodapé */
         .footer {
             position: fixed;
-            bottom: 0; left: 0; width: 100%;
-            background: rgba(26, 26, 26, 0.98);
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #1a1a1a;
             padding: 20px;
             box-sizing: border-box;
-            display: flex;
-            justify-content: center;
             border-top: 1px solid #333;
             z-index: 100;
         }
@@ -197,61 +205,101 @@
             background: var(--primary);
             color: var(--dark);
             border: none;
-            padding: 18px;
-            font-size: 1.3rem;
+            padding: 16px;
+            font-size: 1.1rem;
             font-weight: bold;
-            border-radius: 50px;
-            cursor: pointer;
+            border-radius: 12px;
             width: 100%;
-            max-width: 450px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 204, 0, 0.2);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 200;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            margin: 15% auto;
+            padding: 25px;
+            border-radius: 20px;
+            width: 85%;
+            max-width: 350px;
+            border: 1px solid var(--primary);
+        }
+
+        .ingrediente-opt {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: #2a2a2a;
+            margin-bottom: 8px;
+            border-radius: 8px;
+        }
+
+        .btn-confirmar-ing {
+            background: var(--primary);
+            color: var(--dark);
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-top: 15px;
         }
     </style>
 </head>
-<script>
-    // Bloqueia o arrastar para baixo (refresh)
-    document.addEventListener('touchmove', function(e) {
-        e.preventDefault();
-    }, { passive: false });
 
-    // Bloqueia o menu de "copiar/colar" ao segurar o dedo
-    document.addEventListener('contextmenu', e => e.preventDefault());
-</script>
 <body>
 
     <div class="container">
         <header class="header-pedido">
             <h1>📋 Cardápio</h1>
-            <a href="/pedido/" class="btn-cancelar" onclick="return confirm('Deseja cancelar?')">CANCELAR</a>
+            <a href="/pedido/" class="btn-cancelar" onclick="return confirm('Cancelar pedido?')">Cancelar</a>
         </header>
 
-        <form method="post" action="/pedido/criar" id="formPedido">
-            <div class="itens-lista">
-                {% for item in itens %}
-                <div class="item-card" id="card-{{ loop.index }}" 
-                     onclick="cliqueItem('{{ item.nome }}', '{{ item.preco }}', '{{ item.ingredientes|join(',') }}', 'card-{{ loop.index }}')">
-                    
-                    <div class="checkbox-container">
-                        <input type="checkbox" name="item" class="input-hidden-final" style="display:none">
-                        <div class="fake-checkbox"></div>
-                    </div>
-
-                    <div class="item-info">
-                        <span class="item-nome">{{ item.nome }}</span>
-                        <span class="item-preco">R$ {{ "%.2f"|format(item.preco|float) }}</span>
-                    </div>
+        <div class="itens-lista">
+            {% for item in itens %}
+            <div class="item-card"
+                onclick="cliqueItem('{{ item.nome }}', '{{ item.preco }}', '{{ item.ingredientes|join(',') }}')">
+                <div>
+                    <span class="item-nome">{{ item.nome }}</span>
+                    <span class="item-preco">R$ {{ "%.2f"|format(item.preco|float) }}</span>
                 </div>
-                {% endfor %}
+                <div class="add-badge">+</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <form method="post" action="/pedido/criar" id="formPedido">
+            <div class="carrinho-section">
+                <div class="carrinho-header">🛒 Meu Pedido</div>
+                <div id="lista-carrinho" class="lista-carrinho">
+                    <p id="msg-vazio" style="color: #666; font-style: italic; text-align: center;">Nenhum item
+                        selecionado</p>
+                </div>
             </div>
 
+            <div id="inputs-escondidos"></div>
+
             <div class="pagamento-section">
-                <h3>Forma de Pagamento</h3>
+                <h3 style="font-size: 1rem; color: #888;">Pagamento</h3>
                 <label class="metodo-option">
                     <input type="radio" name="metodo_pagamento" value="pix" checked>
-                    <div style="margin-left: 10px;"><strong>📱 PIX</strong></div>
+                    <span style="margin-left: 10px;">📱 PIX</span>
                 </label>
                 <label class="metodo-option">
                     <input type="radio" name="metodo_pagamento" value="dinheiro">
-                    <div style="margin-left: 10px;"><strong>💵 Dinheiro (Balcão)</strong></div>
+                    <span style="margin-left: 10px;">💵 Dinheiro</span>
                 </label>
             </div>
 
@@ -263,112 +311,139 @@
 
     <div id="modalIngredientes" class="modal">
         <div class="modal-content">
-            <h2 id="nomeItemModal" style="color:var(--primary); margin:0 0 15px 0;"></h2>
-            <p style="color:#aaa; margin-bottom:20px;">Desmarque o que deseja retirar:</p>
+            <h2 id="nomeItemModal" style="margin-top:0; font-size: 1.4rem;"></h2>
+            <p style="color:#888; font-size: 0.9rem;">Remover ingredientes:</p>
             <div id="listaIngredientes"></div>
             <button type="button" class="btn-confirmar-ing" onclick="confirmarIngredientes()">ADICIONAR</button>
         </div>
     </div>
 
     <script>
+        let carrinho = [];
         let itemAtual = null;
 
-        function cliqueItem(nome, preco, ingredientesStr, cardId) {
-            const card = document.getElementById(cardId);
-            const checkbox = card.querySelector('.input-hidden-final');
-
-            if (card.classList.contains('selected')) {
-                card.classList.remove('selected');
-                checkbox.checked = false;
-                checkbox.value = "";
-                return;
-            }
-
-            if (!ingredientesStr || ingredientesStr.trim() === "") {
-                selecionarDireto(card, checkbox, nome, preco);
-            } else {
-                itemAtual = { nome, preco, card, checkbox, ingredientes: ingredientesStr.split(',') };
+        function cliqueItem(nome, preco, ingredientesStr) {
+            if (ingredientesStr && ingredientesStr.trim() !== "") {
+                itemAtual = { nome, preco, ingredientes: ingredientesStr.split(',') };
                 abrirModal();
+            } else {
+                adicionarAoPedido(nome, preco, "");
             }
         }
 
         function abrirModal() {
             document.getElementById('nomeItemModal').innerText = itemAtual.nome;
             const lista = document.getElementById('listaIngredientes');
-            lista.innerHTML = '';
-
-            itemAtual.ingredientes.forEach(ing => {
-                lista.innerHTML += `
-                    <label class="ingrediente-opt">
-                        <span>${ing}</span>
-                        <input type="checkbox" checked class="check-ing" value="${ing}" onchange="validarLancheVazio()">
-                    </label>
-                `;
-            });
-            
-            // Reseta o botão ao abrir
-            const btn = document.querySelector('.btn-confirmar-ing');
-            btn.style.background = "var(--primary)";
-            btn.innerText = "ADICIONAR";
-            
+            lista.innerHTML = itemAtual.ingredientes.map(ing => `
+                <label class="ingrediente-opt">
+                    <span>${ing}</span>
+                    <input type="checkbox" checked class="check-ing" value="${ing}">
+                </label>
+            `).join('');
             document.getElementById('modalIngredientes').style.display = 'block';
-        }
-
-        function validarLancheVazio() {
-            const qtdMarcados = document.querySelectorAll('.check-ing:checked').length;
-            const btn = document.querySelector('.btn-confirmar-ing');
-            
-            if (qtdMarcados === 0) {
-                btn.style.background = "#666";
-                btn.innerText = "LANCHE VAZIO";
-            } else {
-                btn.style.background = "var(--primary)";
-                btn.innerText = "ADICIONAR";
-            }
         }
 
         function confirmarIngredientes() {
             const checks = document.querySelectorAll('.check-ing');
-            let marcados = [];
+
+            // 1. Conta quantos ingredientes ficaram selecionados
+            let selecionados = [];
             let removidos = [];
 
-            checks.forEach(c => { 
-                if (c.checked) marcados.push(c.value);
-                else removidos.push(c.value);
+            checks.forEach(c => {
+                if (c.checked) {
+                    selecionados.push(c.value);
+                } else {
+                    removidos.push(c.value);
+                }
             });
 
-            // Não deixa adicionar se não houver ingredientes
-            if (marcados.length === 0) {
-                alert("⚠️ O lanche não pode ficar vazio! Deixe pelo menos um ingrediente.");
-                return;
+            // 2. Validação: Se tiver menos de 2, ele avisa e não fecha o modal
+            if (selecionados.length < 2) {
+                alert("Ops! O lanche precisa ter pelo menos 2 ingredientes. Escolha o que deseja manter.");
+                return; // Interrompe a função aqui
             }
 
+            // 3. Se passou na validação, prossegue normalmente
             const obs = removidos.length > 0 ? "SEM: " + removidos.join(', ') : "";
-            selecionarDireto(itemAtual.card, itemAtual.checkbox, itemAtual.nome, itemAtual.preco, obs);
+            adicionarAoPedido(itemAtual.nome, itemAtual.preco, obs);
             document.getElementById('modalIngredientes').style.display = 'none';
         }
 
-        function selecionarDireto(card, checkbox, nome, preco, obs = "") {
-            card.classList.add('selected');
-            checkbox.checked = true;
-            checkbox.value = `${nome}|${preco}|${obs}`;
+        function adicionarAoPedido(nome, preco, obs) {
+            // Verifica se já existe um item com o MESMO nome e MESMA observação
+            const itemExistente = carrinho.find(i => i.nome === nome && i.obs === obs);
+
+            if (itemExistente) {
+                itemExistente.quantidade += 1;
+            } else {
+                carrinho.push({
+                    id: Date.now(),
+                    nome: nome,
+                    preco: preco,
+                    obs: obs,
+                    quantidade: 1
+                });
+            }
+            renderizarCarrinho();
         }
 
-        // Não envia se o carrinho estiver vazio
-        document.getElementById('formPedido').onsubmit = function(e) {
-            const selecionados = document.querySelectorAll(".input-hidden-final:checked");
-            if (selecionados.length === 0) {
-                alert("🛒 Seu carrinho está vazio! Selecione um item antes de finalizar.");
-                e.preventDefault();
-                return false;
+        function removerItem(id) {
+            const index = carrinho.findIndex(i => i.id === id);
+            if (index > -1) {
+                if (carrinho[index].quantidade > 1) {
+                    carrinho[index].quantidade -= 1;
+                } else {
+                    carrinho.splice(index, 1);
+                }
             }
-            return true;
-        };
+            renderizarCarrinho();
+        }
 
-        window.onclick = function(event) {
-            const modal = document.getElementById('modalIngredientes');
-            if (event.target == modal) modal.style.display = "none";
+        function renderizarCarrinho() {
+            const container = document.getElementById('lista-carrinho');
+            const inputsContainer = document.getElementById('inputs-escondidos');
+
+            container.innerHTML = '';
+            inputsContainer.innerHTML = '';
+
+            if (carrinho.length === 0) {
+                container.innerHTML = '<p id="msg-vazio" style="color: #666; font-style: italic; text-align: center;">Nenhum item selecionado</p>';
+                return;
+            }
+
+            carrinho.forEach(item => {
+                // Visual
+                const div = document.createElement('div');
+                div.className = 'item-selecionado';
+                div.innerHTML = `
+                    <div style="flex-grow: 1;">
+                        <span class="qtd-tag">${item.quantidade}x</span>
+                        <strong>${item.nome}</strong>
+                        <span class="obs-text">${item.obs}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-weight: bold; color: var(--primary);">R$ ${(item.preco * item.quantidade).toFixed(2)}</div>
+                        <button type="button" class="btn-remover" onclick="removerItem(${item.id})">Remover</button>
+                    </div>
+                `;
+                container.appendChild(div);
+
+                // Input para o Backend (Nome|Preço|Obs|Quantidade)
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'item';
+                input.value = `${item.nome}|${item.preco}|${item.obs}|${item.quantidade}`;
+                inputsContainer.appendChild(input);
+            });
+        }
+
+        window.onclick = (e) => {
+            if (e.target == document.getElementById('modalIngredientes')) {
+                document.getElementById('modalIngredientes').style.display = "none";
+            }
         }
     </script>
 </body>
+
 </html>

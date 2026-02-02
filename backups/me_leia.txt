@@ -1,0 +1,4 @@
+Essa planilha (na minha visão) deve ser auto explicatória.
+Preço unitário se refere ao preço individual daquele item. (Ex.: 1x X-Salada é 12 reais.)
+O Subtotal se refere ao preço de um pedido que pediu dois itens iguais (Ex.: 1x X-Salada é 12 reais, e o cliente pediu dois X-Saladas, então, o subtotal é 24.
+O Total Pedido se refere ao Total completo do pedido do cliente, somando todos os itens que ele pediu.

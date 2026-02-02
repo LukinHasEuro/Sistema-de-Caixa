@@ -20,6 +20,7 @@
             padding: 20px;
             display: flex;
             flex-direction: column;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
         }
 
         .header-card {
@@ -33,17 +34,21 @@
 
         .codigo { font-size: 2.5rem; font-weight: bold; color: #ffcc00; margin: 0; }
         
-        .lista-itens { list-style: none; padding: 0; margin: 0 flex-grow: 1; }
-        .item { font-size: 1.2rem; margin-bottom: 10px; padding: 5px; background: #2d2d2d; border-radius: 5px; }
+        .lista-itens { list-style: none; padding: 0; margin: 0; flex-grow: 1; }
+        .item { font-size: 1.2rem; margin-bottom: 10px; padding: 8px; background: #2d2d2d; border-radius: 5px; border-left: 5px solid #ffcc00; }
         
-        /* Estilo para o "SEM ALGUMA COISA" */
+        .qtd-badge { background: #ffcc00; color: #000; padding: 2px 6px; border-radius: 4px; font-weight: bold; margin-right: 5px; }
+
         .obs {
             display: block;
             color: #ff4444;
             font-weight: bold;
-            font-size: 1rem;
+            font-size: 0.95rem;
             margin-top: 5px;
             text-transform: uppercase;
+            background: rgba(255, 68, 68, 0.1);
+            padding: 4px;
+            border-radius: 3px;
         }
 
         .btn-pronto {
@@ -61,46 +66,55 @@
         }
 
         .btn-pronto:hover { background: #218838; transform: scale(1.02); }
+
+        /* Estilo para destacar o método de pagamento no painel se necessário */
+        .metodo-tag { font-size: 0.8rem; background: #444; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; }
     </style>
 </head>
 <body>
-    <h1>Pedidos em Preparo</h1>
+    <h1>👨‍🍳 Pedidos em Preparo</h1>
 
     <div class="grid-pedidos">
         {% for p in pedidos %}
             <div class="card-pedido">
                 <div class="header-card">
                     <h2 class="codigo">#{{ p.codigo }}</h2>
-                    <span style="color: #888;">ID: {{ p.id }}</span>
+                    <span class="metodo-tag">{{ p.metodo_pagamento }}</span>
                 </div>
 
                 <ul class="lista-itens">
                     {% for item in p.itens %}
                         <li class="item">
-                            1x <strong>{{ item.nome }}</strong>
-                            {% if item.observacao %}
+                            <span class="qtd-badge">{{ item.quantidade }}x</span> 
+                            <strong>{{ item.nome }}</strong>
+                            
+                            {% if item.observacao and item.observacao.strip() %}
                                 <span class="obs">⚠️ {{ item.observacao }}</span>
                             {% endif %}
                         </li>
                     {% endfor %}
                 </ul>
 
-                <p style="color: #ffcc00; font-weight: bold;">Total: R$ {{ "%.2f"|format(p.total|float) }}</p>
+                <div style="margin-top: 15px; border-top: 1px dashed #444; padding-top: 10px;">
+                    <p style="color: #ffcc00; font-weight: bold; margin: 0;">Total: R$ {{ "%.2f"|format(p.total|float) }}</p>
+                    <small style="color: #666;">ID do Sistema: {{ p.id }}</small>
+                </div>
 
                 <a href="/cozinha/pronto/{{ p.id }}" style="text-decoration: none;">
-                    <button class="btn-pronto">MARCAR COMO PRONTO</button>
+                    <button class="btn-pronto">CONCLUIR PEDIDO</button>
                 </a>
             </div>
         {% else %}
-            <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
-                <p style="font-size: 1.5rem; color: #666;">Nenhum pedido na fila.</p>
+            <div style="grid-column: 1/-1; text-align: center; padding: 100px;">
+                <p style="font-size: 1.8rem; color: #444;">Fila vazia. Aguardando novos pedidos...</p>
             </div>
         {% endfor %}
     </div>
 
     <script>
-        // Atualiza a tela a cada 5 segundos para checar novos pedidos
+        // Atualiza a tela a cada 5 segundos
         setInterval(() => {
+            // Só recarrega se não houver modais abertos ou interações críticas
             window.location.reload();
         }, 5000);
     </script>

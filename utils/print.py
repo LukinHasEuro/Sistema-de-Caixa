@@ -52,7 +52,7 @@ def salvar_em_pdf(conteudo, sufixo, codigo):
 def imprimir_codigo(codigo, itens_pedido):
     hora_atual = time.strftime('%H:%M:%S')
     
-    # --- MONTAGEM DA VIA DO CLIENTE ---
+    # --- VIA DO CLIENTE (Mantida igual) ---
     via_cliente =  "==========================\n"
     via_cliente += "      VIA DO CLIENTE      \n"
     via_cliente += "==========================\n\n"
@@ -61,7 +61,7 @@ def imprimir_codigo(codigo, itens_pedido):
     via_cliente += f" Hora: {hora_atual}\n"
     via_cliente += "--------------------------\n\n\n\n"
 
-    # --- MONTAGEM DA VIA DA COZINHA ---
+    # --- VIA DA COZINHA ---
     via_cozinha =  "==========================\n"
     via_cozinha += "     VIA DA COZINHA       \n"
     via_cozinha += "==========================\n\n"
@@ -70,19 +70,34 @@ def imprimir_codigo(codigo, itens_pedido):
     via_cozinha += "--------------------------\n"
     
     for item in itens_pedido:
-        nome = item[0]
-        obs = item[1]
+        # Tratamento robusto para sqlite3.Row, dict ou tuple
+        try:
+            # Tenta acessar como dicionário/Row
+            nome = item['nome']
+            obs = item['observacao']
+            # Se a coluna 'quantidade' não existir no Row, o KeyError cai no except
+            quantidade = item['quantidade']
+        except (KeyError, TypeError, IndexError):
+            # Fallback para tupla ou se a coluna quantidade faltar
+            try:
+                nome = item[0]
+                obs = item[1]
+                quantidade = item[2] if len(item) > 2 else 1
+            except Exception:
+                nome = "Item Desconhecido"
+                obs = ""
+                quantidade = 1
+            
+        via_cozinha += f"{quantidade}x {nome}\n"
         
-        # Nome do item
-        via_cozinha += f"1x {nome}\n"
-        
-        # Tratamento de Observação Longa
         if obs and obs.strip():
-            texto_obs = f"SEM: {obs.upper()}"
-            # O textwrap quebra a linha em no máximo X caracteres
-            linhas_wrap = textwrap.wrap(texto_obs, width=LARGURA_MAX_CARACTERES - 6)
+            # Limpeza da observação para o ticket
+            obs_limpa = obs.upper().replace("SEM:", "").strip()
+            texto_obs = f">>> SEM: {obs_limpa}"
+            # Quebra de linha automática para não cortar no papel da impressora
+            linhas_wrap = textwrap.wrap(texto_obs, width=LARGURA_MAX_CARACTERES - 2)
             for linha in linhas_wrap:
-                via_cozinha += f"   >>> {linha}\n"
+                via_cozinha += f"  {linha}\n"
     
     via_cozinha += "--------------------------\n"
     via_cozinha += f" Hora: {hora_atual}\n"
