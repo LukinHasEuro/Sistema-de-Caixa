@@ -1,4 +1,5 @@
 @echo off
+git pull
 title Sistema de Vendas - Iniciando...
 cls
 
