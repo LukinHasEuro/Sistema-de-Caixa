@@ -4,82 +4,260 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#140001">
+    <title>Big Big Lanches — Pagamento Dinheiro</title>
     <style>
-        /* BLOQUEIO KIOSK */
+		@font-face {
+        font-family: 'Bangers';
+        src: url('/static/fonts/Bangers-Regular.ttf') format('truetype');
+        font-weight: 400;
+		}
+		@font-face {
+        font-family: 'Nunito';
+        src: url('/static/fonts/Nunito-Bold.ttf') format('truetype');
+        font-weight: 700;
+		}
+		@font-face {
+		font-family: 'Nunito';
+        src: url('/static/fonts/Nunito-ExtraBold.ttf') format('truetype');
+        font-weight: 800;
+		}
+		@font-face {
+        font-family: 'Nunito';
+        src: url('/static/fonts/Nunito-Black.ttf') format('truetype');
+        font-weight: 900;
+		}		
+
+        :root {
+            --red: #c8000a;
+            --red-dark: #8c0007;
+            --yellow: #FFD000;
+            --yellow-dark: #e6a800;
+            --dark: #140001;
+            --card-bg: #1e0203;
+            --green: #00c851;
+            --green-dark: #009940;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
         html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            background: #1a1a1a;
+            width: 100%; height: 100%;
+            background: var(--dark);
             color: white;
-            font-family: sans-serif;
-            overflow: hidden; /* Mata o scroll da página */
-            position: fixed;  /* Impede o "puxar para recarregar" */
+            font-family: 'Nunito', 'Arial Black', sans-serif;
+            overflow: hidden;
+            position: fixed;
             display: flex;
             align-items: center;
             justify-content: center;
-            touch-action: none; /* Bloqueia gestos do navegador */
+            touch-action: none;
+            background-image:
+                radial-gradient(ellipse at top left, rgba(200,0,10,0.15) 0%, transparent 55%),
+                radial-gradient(ellipse at bottom right, rgba(255,208,0,0.07) 0%, transparent 55%);
         }
 
+
+        /* ── Faixa topo ── */
+        .top-stripe {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--red-dark), var(--yellow), var(--red), var(--yellow), var(--red-dark));
+            background-size: 300% 100%;
+            animation: stripeMove 4s linear infinite;
+            z-index: 10;
+        }
+        .bottom-stripe {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--red-dark), var(--yellow), var(--red), var(--yellow), var(--red-dark));
+            background-size: 300% 100%;
+            animation: stripeMove 4s linear infinite reverse;
+            z-index: 10;
+        }
+        @keyframes stripeMove {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 300% 0%; }
+        }
+
+        /* ── Card ── */
         .container-pagamento {
             max-width: 400px;
             width: 90%;
-            background: #2d2d2d;
-            padding: 30px;
-            border-radius: 20px;
+            background: var(--card-bg);
+            padding: 32px 28px;
+            border-radius: 24px;
             text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid rgba(200,0,10,0.25);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,208,0,0.04);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            animation: cardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         }
 
+        @keyframes cardIn {
+            from { transform: translateY(30px) scale(0.95); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        /* ── Brand ── */
+        .brand {
+            font-family: 'Bangers', 'Impact', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            color: var(--yellow);
+            text-shadow: 2px 2px 0 var(--red-dark);
+            opacity: 0.7;
+            margin-bottom: 18px;
+        }
+
+        /* ── Header ── */
+        .pagamento-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,208,0,0.08);
+            border: 1px solid rgba(255,208,0,0.25);
+            padding: 6px 16px;
+            border-radius: 30px;
+            margin-bottom: 10px;
+        }
+        .pagamento-badge-text {
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--yellow);
+        }
+
+        .pagamento-titulo {
+            font-family: 'Bangers', 'Impact', sans-serif;
+            font-size: 1.9rem;
+            letter-spacing: 3px;
+            color: white;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            width: 100%;
+        }
+
+        /* ── Valor ── */
+        .valor-label {
+            font-size: 0.65rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .valor-reais {
+            font-family: 'Bangers', 'Impact', sans-serif;
+            font-size: clamp(3rem, 12vw, 4rem);
+            letter-spacing: 3px;
+            color: var(--yellow);
+            text-shadow: 3px 3px 0 var(--red-dark), 0 0 30px rgba(255,208,0,0.2);
+            display: block;
+            line-height: 1;
+            margin-bottom: 22px;
+        }
+
+        /* ── Instrução ── */
+        .instrucao-box {
+            width: 100%;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-left: 4px solid var(--yellow);
+            padding: 16px 18px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .instrucao-box p {
+            font-size: 1rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.8);
+            line-height: 1.6;
+        }
+
+        .instrucao-box strong {
+            color: var(--yellow);
+            font-weight: 900;
+        }
+
+        .obs {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.3);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            line-height: 1.5;
+            margin-bottom: 22px;
+        }
+
+        /* ── Botão ── */
         .btn-confirmar {
-            background: #28a745;
+            background: linear-gradient(135deg, var(--green), var(--green-dark));
             color: white;
             border: none;
-            padding: 20px;
+            padding: 18px;
             width: 100%;
-            border-radius: 15px;
-            font-weight: bold;
-            font-size: 1.2rem;
+            border-radius: 14px;
+            font-family: 'Bangers', 'Impact', sans-serif;
+            font-size: 1.3rem;
+            letter-spacing: 4px;
             cursor: pointer;
-            margin-top: 10px;
-            transition: transform 0.1s;
+            box-shadow: 0 6px 0 var(--green-dark), 0 10px 25px rgba(0,200,81,0.2);
+            transition: all 0.15s ease;
+            text-decoration: none;
+            display: block;
         }
 
         .btn-confirmar:active {
-            transform: scale(0.98);
-            filter: brightness(1.2);
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 var(--green-dark), 0 4px 12px rgba(0,200,81,0.15);
         }
     </style>
 </head>
 <body>
+    <div class="top-stripe"></div>
+    <div class="bottom-stripe"></div>
 
     <div class="container-pagamento">
-        <h1 style="color:#ffcc00; margin-top:0;">Pagamento por Dinheiro</h1>
-        <p>Valor a pagar:</p>
-        <h2 style="font-size:3.5rem; margin:10px 0; color: #fff;">R$ {{ "%.2f"|format(valor) }}</h2>
-        
-        <div style="background:#444; padding:15px; border-radius:10px; margin:25px 0; border: 1px solid #555;">
-            <p style="margin:0; line-height: 1.5;">
-                <strong>Dirija-se ao balcão</strong> e informe a <strong>senha</strong> do seu pedido.
-            </p>
+
+        <div class="brand">Big Big Lanches</div>
+
+        <div class="pagamento-badge">
+            <span>💵</span>
+            <span class="pagamento-badge-text">Pagamento em Dinheiro</span>
         </div>
 
-        <p style="font-size:0.9rem; color:#888; margin-bottom: 20px;">
-            Após o atendente confirmar o pagamento, ele clicará no botão abaixo.
-        </p>
+        <div class="pagamento-titulo">Dirija-se ao Balcão</div>
 
-        <a href="/pagamento/confirmar/{{ pedido_id }}" style="text-decoration:none;">
-            <button class="btn-confirmar">
-                CONFIRMAR PAGAMENTO
-            </button>
+        <span class="valor-label">Total a pagar</span>
+        <span class="valor-reais">R$ {{ "%.2f"|format(valor) }}</span>
+
+        <div class="instrucao-box">
+            <p>Vá até o <strong>balcão</strong> e informe a <strong>senha</strong> do seu pedido ao atendente.</p>
+        </div>
+
+        <p class="obs">Após o atendente confirmar o pagamento,<br>ele clicará no botão abaixo.</p>
+
+        <a href="/pagamento/confirmar/{{ pedido_id }}" class="btn-confirmar">
+            ✅ CONFIRMAR PAGAMENTO
         </a>
+
     </div>
 
     <script>
-        document.addEventListener('touchmove', function(e) {
-            e.preventDefault();
-        }, { passive: false });
+        document.addEventListener('touchmove', function(e) { e.preventDefault(); }, { passive: false });
         document.addEventListener('contextmenu', e => e.preventDefault());
     </script>
 </body>

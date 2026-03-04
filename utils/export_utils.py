@@ -8,9 +8,10 @@ def salvar_backup_excel():
     try:
         conn = get_connection()
         
-        # Query
+        # Query selecionando a senha (codigo) e os dados financeiros
         query = """
             SELECT 
+                p.codigo as 'Senha',
                 p.criado_em as 'Data_Raw', 
                 i.nome as 'Item',
                 i.quantidade as 'Qtd',
@@ -31,32 +32,36 @@ def salvar_backup_excel():
             # --- CONSTRUÇÃO DO DATAFRAME ---
             df_final = pd.DataFrame()
 
-            # 1. Data (Tratando a coluna criado_em)
+            # 1. Senha (Coluna adicionada à esquerda)
+            df_final['Senha'] = df_sql['Senha']
+
+            # 2. Data
             df_final['Data'] = pd.to_datetime(df_sql['Data_Raw']).dt.strftime('%d/%m/%Y')
 
-            # 2. Tipo (Sempre 'Entrada')
+            # 3. Tipo
             df_final['Tipo'] = 'Entrada'
 
-            # 3. Descrição (Item + Quantidade)
+            # 4. Descrição
             df_final['Descrição'] = "Venda de " + df_sql['Item'] + " (" + df_sql['Qtd'].astype(str) + " unidades)"
 
-            # 4. Valor (R$)
+            # 5. Valor (R$)
             df_final['Valor (R$)'] = df_sql['Valor (R$)']
 
-            # 5. Forma de Pagamento
-            df_final['Forma de Pagamento'] = df_sql['Forma de Pagamento'].astype(str).str.upper()
+            # 6. Forma de Pagamento (Ajustado para Capitalizar apenas a primeira letra)
+            df_final['Forma de Pagamento'] = df_sql['Forma de Pagamento'].astype(str).str.title()
 
-            # 6. Comprovante (Lógica automática baseada na forma de pagamento)
+            # 7. Comprovante (Ajustado para reconhecer o texto novo)
             df_final['Comprovante'] = df_final['Forma de Pagamento'].apply(
-                lambda x: "Comprovante PIX" if "PIX" in x else ("Relatório Maquininha" if "CARTAO" in x else "Recibo Interno")
+            lambda x: "Comprovante PIX" if "Pix" in x else ("Relatório" if "Cartao" in x or "Maquininha" in x else "Recibo interno")
             )
 
-            # 7. Responsável (Sempre 'Equipe de Vendas')
+            # 8. Responsável
             df_final['Responsável'] = 'Equipe de Vendas'
 
             # --- LINHA DE TOTALIZAÇÃO ---
             linha_vazia = pd.DataFrame([{col: "—" for col in df_final.columns}])
             linha_total = pd.DataFrame([{
+                'Senha': '—',
                 'Data': '—',
                 'Tipo': '—',
                 'Descrição': 'Total de Entradas',
@@ -78,26 +83,29 @@ def salvar_backup_excel():
             wb = load_workbook(caminho)
             ws = wb.active
 
-            # Ajuste de larguras (A: Data, B: Tipo, C: Descrição, D: Valor, E: Pagamento, F: Comprovante, G: Responsável)
-            larguras = {'A': 12, 'B': 10, 'C': 45, 'D': 12, 'E': 25, 'F': 25, 'G': 20}
+            # Ajuste de larguras: A: Senha, B: Data, C: Tipo, D: Descrição, E: Valor, F: Pagamento, G: Comprovante, H: Responsável
+            larguras = {
+                'A': 10, 'B': 12, 'C': 10, 'D': 45, 
+                'E': 12, 'F': 25, 'G': 25, 'H': 20
+            }
 
             for col, largura in larguras.items():
                 ws.column_dimensions[col].width = largura
                 for cell in ws[col]:
                     cell.alignment = Alignment(wrap_text=True, vertical='center', horizontal='left')
 
-            # Estilização do cabeçalho
+            # Estilização do cabeçalho (Linha 1)
             for cell in ws[1]:
                 cell.font = Font(bold=True)
-                cell.alignment = Alignment(horizontal='center')
+                cell.alignment = Alignment(horizontal='center', vertical='center')
 
-            # Destaque da linha de faturamento total
+            # Destaque da linha de faturamento total (Coluna D para a descrição e E para o valor)
             ultima_linha = ws.max_row
-            ws.cell(row=ultima_linha, column=3).font = Font(bold=True)
-            ws.cell(row=ultima_linha, column=4).font = Font(bold=True, size=12)
+            ws.cell(row=ultima_linha, column=4).font = Font(bold=True) # Descrição "Total de Entradas"
+            ws.cell(row=ultima_linha, column=5).font = Font(bold=True, size=12) # Valor da soma
 
             wb.save(caminho)
-            print(f"✅ Planilha exportada com sucesso: {caminho}")
+            print(f"✅ Planilha atualizada: {caminho}")
 
     except Exception as e:
         print(f"❌ Erro ao gerar planilha: {e}")

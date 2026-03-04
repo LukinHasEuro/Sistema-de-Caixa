@@ -4,51 +4,314 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-    <meta name="application-name" content="Totem Lanches">
-    <meta name="apple-mobile-web-app-title" content="Totem Lanches">
-
-    <meta name="theme-color" content="#1a1a1a">
+    <meta name="application-name" content="Big Big Lanches">
+    <meta name="apple-mobile-web-app-title" content="Big Big Lanches">
+    <meta name="theme-color" content="#c8000a">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bem-vindo ao Nosso Totem</title>
+    <title>Big Big Lanches - Totem</title>
+   <!-- <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700;900&display=swap" rel="stylesheet"> -->
     <style>
-        :root { --primary: #ffcc00; --dark: #1a1a1a; }
-        body { 
-            margin: 0; padding: 0; background: var(--dark); 
-            color: white; font-family: sans-serif;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            height: 100vh; text-align: center;
+        :root {
+            --red: #c8000a;
+            --red-dark: #8c0007;
+            --red-light: #ff1a26;
+            --yellow: #FFD000;
+            --yellow-dark: #e6a800;
+            --yellow-glow: rgba(255, 208, 0, 0.5);
+            --dark: #1a0002;
         }
-        .hero-img { font-size: 80px; margin-bottom: 20px; animation: bounce 2s infinite; }
-        h1 { font-size: 2.5rem; margin-bottom: 10px; }
-        p { color: #888; margin-bottom: 40px; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--dark);
+            color: white;
+            font-family: 'Nunito', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(200, 0, 10, 0.25) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(255, 208, 0, 0.12) 0%, transparent 60%);
+            z-index: 0;
+            animation: bgPulse 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgPulse {
+            from { opacity: 0.7; }
+            to { opacity: 1; }
+        }
+
+        /* Diagonal stripe pattern */
+        body::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                transparent,
+                transparent 40px,
+                rgba(255, 208, 0, 0.02) 40px,
+                rgba(255, 208, 0, 0.02) 80px
+            );
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+        }
+
+        /* Top red band */
+        .top-band {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, var(--red-dark), var(--yellow), var(--red-dark));
+            background-size: 200% 100%;
+            animation: shimmer 3s linear infinite;
+            z-index: 10;
+        }
+
+        .bottom-band {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, var(--red-dark), var(--yellow), var(--red-dark));
+            background-size: 200% 100%;
+            animation: shimmer 3s linear infinite reverse;
+            z-index: 10;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+
+        /* Logo / Brand */
+        .brand-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .brand-tag {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            font-size: 0.75rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--yellow);
+            opacity: 0.85;
+            margin-bottom: 4px;
+        }
+
+        .brand-name {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(3.5rem, 12vw, 6rem);
+            line-height: 0.9;
+            letter-spacing: 4px;
+            color: var(--yellow);
+            text-shadow:
+                4px 4px 0px var(--red-dark),
+                8px 8px 0px rgba(0,0,0,0.4),
+                0 0 60px rgba(255, 208, 0, 0.3);
+            animation: titlePop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        .brand-name span {
+            color: white;
+            text-shadow:
+                3px 3px 0px var(--red),
+                6px 6px 0px rgba(0,0,0,0.3);
+        }
+
+        @keyframes titlePop {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* Divider */
+        .divider {
+            width: 180px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--red), var(--yellow), var(--red), transparent);
+            margin: 12px 0;
+            border-radius: 2px;
+        }
+
+        /* Burger emoji */
+        .hero-img {
+            font-size: clamp(70px, 15vw, 100px);
+            animation: floatBurger 3s ease-in-out infinite;
+            filter: drop-shadow(0 10px 30px rgba(255, 100, 0, 0.4));
+            margin: 8px 0;
+        }
+
+        @keyframes floatBurger {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-18px) rotate(3deg); }
+        }
+
+        /* Headline */
+        h1 {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(1.8rem, 6vw, 2.8rem);
+            letter-spacing: 2px;
+            color: white;
+            text-shadow: 2px 2px 0 var(--red);
+            margin: 4px 0;
+        }
+
+        p {
+            font-size: clamp(0.85rem, 2.5vw, 1rem);
+            color: rgba(255,255,255,0.55);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 28px;
+        }
+
+        /* CTA Button */
         .btn-start {
-            background: var(--primary); color: var(--dark);
-            padding: 20px 60px; font-size: 1.5rem; font-weight: bold;
-            border-radius: 50px; text-decoration: none;
-            box-shadow: 0 10px 20px rgba(255, 204, 0, 0.3);
-            transition: 0.3s;
+            background: linear-gradient(135deg, var(--yellow) 0%, var(--yellow-dark) 100%);
+            color: var(--dark);
+            padding: 18px 64px;
+            font-size: clamp(1.1rem, 4vw, 1.4rem);
+            font-weight: 900;
+            font-family: 'Bangers', cursive;
+            letter-spacing: 4px;
+            border-radius: 60px;
+            text-decoration: none;
+            text-transform: uppercase;
+            box-shadow:
+                0 8px 0 var(--yellow-dark),
+                0 14px 30px rgba(255, 208, 0, 0.35),
+                inset 0 1px 0 rgba(255,255,255,0.3);
+            transition: all 0.15s ease;
+            position: relative;
+            display: inline-block;
+            animation: btnEntrance 0.8s 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         }
-        .btn-start:hover { transform: translateY(-5px); filter: brightness(1.1); }
-        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        @keyframes btnEntrance {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .btn-start::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 60px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-4px);
+            box-shadow:
+                0 12px 0 var(--yellow-dark),
+                0 20px 40px rgba(255, 208, 0, 0.5),
+                inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        .btn-start:active {
+            transform: translateY(4px);
+            box-shadow:
+                0 4px 0 var(--yellow-dark),
+                0 8px 20px rgba(255, 208, 0, 0.3),
+                inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        /* Corner decorations */
+        .corner {
+            position: fixed;
+            width: 80px;
+            height: 80px;
+            z-index: 5;
+        }
+        .corner::before, .corner::after {
+            content: '';
+            position: absolute;
+            background: var(--red);
+        }
+        .corner::before { width: 4px; height: 100%; }
+        .corner::after { width: 100%; height: 4px; }
+
+        .corner-tl { top: 16px; left: 16px; }
+        .corner-tr { top: 16px; right: 16px; transform: scaleX(-1); }
+        .corner-bl { bottom: 16px; left: 16px; transform: scaleY(-1); }
+        .corner-br { bottom: 16px; right: 16px; transform: scale(-1); }
+		
+	    @font-face {
+        font-family: 'Bangers';
+        src: url('/static/fonts/Bangers-Regular.ttf') format('truetype');
+        font-weight: 400;
+		}
+		@font-face {
+        font-family: 'Nunito';
+        src: url('/static/fonts/Nunito-Bold.ttf') format('truetype');
+        font-weight: 700;
+		}
+		@font-face {
+		font-family: 'Nunito';
+        src: url('/static/fonts/Nunito-ExtraBold.ttf') format('truetype');
+        font-weight: 800;
+		}
+		@font-face {
+        font-family: 'Nunito';
+        src: url('/static/fonts/Nunito-Black.ttf') format('truetype');
+        font-weight: 900;
+		}	
     </style>
 </head>
 <script>
-
-    // Bloqueia o arrastar para baixo (refresh)
     document.addEventListener('touchmove', function(e) {
         e.preventDefault();
     }, { passive: false });
-
-    // Bloqueia o menu de "copiar/colar" ao segurar o dedo
     document.addEventListener('contextmenu', e => e.preventDefault());
 </script>
 <body>
-    <div class="hero-img">🍔</div>
-    <h1>Bateu aquela fome?</h1>
-    <p>Peça agora de forma rápida e prática!</p>
-    <br>
-    <a href="/pedido/fazer" class="btn-start">INICIAR PEDIDO</a>
+    <div class="top-band"></div>
+    <div class="bottom-band"></div>
+
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+
+    <div class="container">
+        <div class="brand-wrapper">
+            <div class="brand-tag">— bem-vindo ao —</div>
+            <div class="brand-name">Big Big<br><span>Lanches</span></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="hero-img"></div>
+
+        <h1>Bateu aquela fome?</h1>
+        <p>Peça agora de forma rápida e prática!</p>
+
+        <a href="/pedido/fazer" class="btn-start">Iniciar Pedido</a>
+    </div>
 </body>
 </html>

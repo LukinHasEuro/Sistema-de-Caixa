@@ -2,60 +2,417 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Status dos Pedidos</title>
-    <meta http-equiv="refresh" content="10">
+    <title>Big Big Lanches — Painel de Pedidos</title>
+    <!-- <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700;900&display=swap" rel="stylesheet"> -->
     <style>
-        body { font-family: sans-serif; background-color: #1a1a1a; color: white; text-align: center; }
-        .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; padding: 20px; }
-        
-        .card { 
-            padding: 20px; 
-            border-radius: 15px; 
-            min-width: 250px; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        :root {
+            --red: #c8000a;
+            --red-dark: #8c0007;
+            --yellow: #FFD000;
+            --yellow-dark: #e6a800;
+            --dark: #0e0001;
+            --green: #00c851;
+            --green-dark: #009940;
         }
 
-        /* Estilo para Em Preparo */
-        .status-preparo { background-color: #333; border: 2px solid #ffcc00; color: #ffcc00; }
-        
-        /* Estilo para Pronto (Destaque) */
-        .status-pronto { 
-            background-color: #28a745; 
-            color: white; 
-            border: 2px solid #fff;
-            animation: piscar 1.5s infinite; 
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--dark);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(ellipse at 15% 30%, rgba(200,0,10,0.18) 0%, transparent 50%),
+                radial-gradient(ellipse at 85% 70%, rgba(255,208,0,0.08) 0%, transparent 50%);
         }
 
-        @keyframes piscar {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
+        /* ── Topo ── */
+        .top-stripe {
+            height: 6px;
+            background: linear-gradient(90deg, var(--red-dark), var(--yellow), var(--red), var(--yellow), var(--red-dark));
+            background-size: 300% 100%;
+            animation: stripeMove 4s linear infinite;
         }
 
-        .codigo { font-size: 60px; font-weight: bold; display: block; }
-        .label { font-size: 20px; text-transform: uppercase; }
+        @keyframes stripeMove {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 300% 0%; }
+        }
+
+        /* ── Header ── */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 48px 18px;
+            border-bottom: 1px solid rgba(200,0,10,0.3);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header-brand {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-name {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            letter-spacing: 4px;
+            color: var(--yellow);
+            text-shadow: 3px 3px 0 var(--red-dark), 0 0 40px rgba(255,208,0,0.2);
+            line-height: 1;
+        }
+
+        .brand-sub {
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
+            margin-top: 2px;
+        }
+
+        .header-center {
+            text-align: center;
+        }
+
+        .header-title {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            letter-spacing: 5px;
+            color: white;
+            text-shadow: 2px 2px 0 var(--red);
+        }
+
+        .header-clock {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.35);
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+
+        .header-logo {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            animation: burgerFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 4px 12px rgba(255,100,0,0.4));
+        }
+
+        @keyframes burgerFloat {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        /* ── Legenda ── */
+        .legenda {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            padding: 14px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .legenda-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+        }
+
+        .legenda-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-preparo { background: var(--yellow); }
+        .dot-pronto { background: var(--green); }
+
+        /* ── Grid ── */
+        .grid-wrapper {
+            flex: 1;
+            padding: 32px 40px 40px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ── Cards ── */
+        .card {
+            border-radius: 20px;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            opacity: 0.06;
+            background: repeating-linear-gradient(
+                -45deg,
+                white,
+                white 2px,
+                transparent 2px,
+                transparent 12px
+            );
+        }
+
+        /* Em Preparo */
+        .status-preparo {
+            background: linear-gradient(145deg, #1e0203, #2a0305);
+            border: 2px solid var(--yellow);
+            box-shadow: 0 0 20px rgba(255,208,0,0.12), inset 0 1px 0 rgba(255,208,0,0.1);
+        }
+
+        .status-preparo .card-icon {
+            font-size: 2rem;
+            animation: flamePulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes flamePulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.15); filter: brightness(1.3); }
+        }
+
+        .status-preparo .label {
+            color: var(--yellow);
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .status-preparo .codigo {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(3.5rem, 8vw, 5.5rem);
+            color: var(--yellow);
+            text-shadow: 3px 3px 0 var(--red-dark);
+            letter-spacing: 4px;
+            line-height: 1;
+        }
+
+        .status-preparo .status-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,208,0,0.15);
+            border-radius: 2px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .status-preparo .status-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--yellow), var(--red));
+            border-radius: 2px;
+            animation: loadingBar 2s ease-in-out infinite;
+        }
+
+        @keyframes loadingBar {
+            0% { width: 20%; }
+            50% { width: 80%; }
+            100% { width: 20%; }
+        }
+
+        /* Pronto */
+        .status-pronto {
+            background: linear-gradient(145deg, #003d15, #005a1f);
+            border: 2px solid var(--green);
+            box-shadow: 0 0 30px rgba(0,200,81,0.25), 0 0 60px rgba(0,200,81,0.1), inset 0 1px 0 rgba(0,255,100,0.15);
+            animation: cardPronto 2s ease-in-out infinite;
+        }
+
+        @keyframes cardPronto {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(0,200,81,0.25), 0 0 60px rgba(0,200,81,0.1); }
+            50% { transform: scale(1.03); box-shadow: 0 0 45px rgba(0,200,81,0.45), 0 0 80px rgba(0,200,81,0.2); }
+        }
+
+        .status-pronto .card-icon {
+            font-size: 2rem;
+            animation: checkBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes checkBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2) rotate(5deg); }
+        }
+
+        .status-pronto .label {
+            color: var(--green);
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .status-pronto .codigo {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(3.5rem, 8vw, 5.5rem);
+            color: white;
+            text-shadow: 3px 3px 0 var(--green-dark);
+            letter-spacing: 4px;
+            line-height: 1;
+        }
+
+        .status-pronto .retire-badge {
+            background: var(--green);
+            color: #002510;
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-top: 4px;
+        }
+
+        /* ── Estado Vazio ── */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 80px 20px;
+            flex: 1;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            animation: burgerFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 8px 20px rgba(255,100,0,0.3));
+        }
+
+        .empty-title {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            letter-spacing: 4px;
+            color: rgba(255,255,255,0.2);
+        }
+
+        .empty-sub {
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.1);
+        }
+
+        /* ── Footer ── */
+        .bottom-stripe {
+            height: 6px;
+            background: linear-gradient(90deg, var(--red-dark), var(--yellow), var(--red), var(--yellow), var(--red-dark));
+            background-size: 300% 100%;
+            animation: stripeMove 4s linear infinite reverse;
+        }
+		
+		@font-face {
+        font-family: 'Bangers';
+        src: url('/static/fonts/Bangers-Regular.ttf') format('truetype');
+        font-weight: 400;
+		}
+		@font-face {
+        font-family: 'Nunito';
+        src: url('/static/fonts/Nunito-Bold.ttf') format('truetype');
+        font-weight: 700;
+		}
+		@font-face {
+		font-family: 'Nunito';
+        src: url('/static/fonts/Nunito-ExtraBold.ttf') format('truetype');
+        font-weight: 800;
+		}
+		@font-face {
+        font-family: 'Nunito';
+        src: url('/static/fonts/Nunito-Black.ttf') format('truetype');
+        font-weight: 900;
+		}	
+		
     </style>
 </head>
 <body>
-    <h1>Painel de Pedidos</h1>
 
-    <div class="grid">
-        {% for p in pedidos %}
-            <div class="card {% if p.status == 'em_preparo' %}status-preparo{% else %}status-pronto{% endif %}">
-                <span class="label">
-                    {% if p.status == 'em_preparo' %}🔥 Preparando{% else %}✅ Retirar{% endif %}
-                </span>
-                <span class="codigo">{{ p.codigo }}</span>
-            </div>
-        {% else %}
-            <h2>Aguardando novos pedidos...</h2>
-        {% endfor %}
+    <div class="top-stripe"></div>
+
+    <header>
+        <div class="header-brand">
+            <div class="brand-name">Big Big Lanches</div>
+            <div class="brand-sub">Sistema de Pedidos</div>
+        </div>
+        <div class="header-center">
+            <div class="header-title">Painel de Pedidos</div>
+            <div class="header-clock" id="relogio">Atualizando...</div>
+        </div>
+        <img class="header-logo" src="/static/logo.png" alt="Big Big Lanches" style="height: 100px; width: auto; object-fit: contain;">
+    </header>
+
+    <div class="legenda">
+        <div class="legenda-item"><div class="legenda-dot dot-preparo"></div> Em preparo</div>
+        <div class="legenda-item"><div class="legenda-dot dot-pronto"></div> Pronto para retirar</div>
     </div>
 
+    <div class="grid-wrapper">
+        {% if pedidos %}
+        <div class="grid">
+            {% for p in pedidos %}
+            <div class="card {% if p.status == 'em_preparo' %}status-preparo{% else %}status-pronto{% endif %}">
+                {% if p.status == 'em_preparo' %}
+                    <div class="card-icon">🔥</div>
+                    <div class="label">Preparando</div>
+                    <div class="codigo">{{ p.codigo }}</div>
+                    <div class="status-bar"><div class="status-bar-fill"></div></div>
+                {% else %}
+                    <div class="card-icon">✅</div>
+                    <div class="label">Pedido Pronto</div>
+                    <div class="codigo">{{ p.codigo }}</div>
+                    <div class="retire-badge">⬆ Retire no balcão</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <!-- <img class="empty-icon" src="/static/logo.png" alt="" style="height: 100px; width: auto;"> -->
+            <div class="empty-title">Aguardando Pedidos</div>
+            <div class="empty-sub">Os pedidos aparecerão aqui</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="bottom-stripe"></div>
+
     <script>
-        setInterval(() => {
-            window.location.reload();
-        }, 3000);
+        function atualizarRelogio() {
+            const agora = new Date();
+            const h = String(agora.getHours()).padStart(2,'0');
+            const m = String(agora.getMinutes()).padStart(2,'0');
+            const s = String(agora.getSeconds()).padStart(2,'0');
+            document.getElementById('relogio').textContent = `Atualizado às ${h}:${m}:${s}`;
+        }
+        atualizarRelogio();
+        setInterval(atualizarRelogio, 1000);
+
+        setInterval(() => window.location.reload(), 3000);
     </script>
 </body>
 </html>

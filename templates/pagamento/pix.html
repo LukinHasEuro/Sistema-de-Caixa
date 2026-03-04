@@ -3,135 +3,347 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pagamento PIX</title>
+    <meta name="theme-color" content="#140001">
+    <title>Big Big Lanches — Pagamento PIX</title>
+    
     <style>
         :root {
-            --primary: #00d2ff; /* Cor que lembra tecnologia/pix */
-            --pix-color: #32bcad; /* Cor oficial do PIX */
-            --dark: #1a1a1a;
-            --card-bg: #2d2d2d;
-            --text: #ffffff;
+            --red: #c8000a;
+            --red-dark: #8c0007;
+            --yellow: #FFD000;
+            --yellow-dark: #e6a800;
+            --pix: #32bcad;
+            --pix-dark: #239e91;
+            --dark: #140001;
+            --card-bg: #1e0203;
+            --text: #f5f5f5;
         }
 
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            font-family: 'Segoe UI', sans-serif;
+            font-family: 'Nunito', sans-serif;
             background-color: var(--dark);
             color: var(--text);
-            margin: 0;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
-            text-align: center;
+            padding: 24px 16px;
+            background-image:
+                radial-gradient(ellipse at top left, rgba(200,0,10,0.15) 0%, transparent 55%),
+                radial-gradient(ellipse at bottom right, rgba(50,188,173,0.08) 0%, transparent 55%);
         }
 
+        /* ── Topo decorativo ── */
+        .top-stripe {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--red-dark), var(--yellow), var(--red), var(--yellow), var(--red-dark));
+            background-size: 300% 100%;
+            animation: stripeMove 4s linear infinite;
+            z-index: 10;
+        }
+
+        @keyframes stripeMove {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 300% 0%; }
+        }
+
+        /* ── Brand topo ── */
+        .brand-top {
+            font-family: 'Bangers', cursive;
+            font-size: 1.4rem;
+            letter-spacing: 3px;
+            color: var(--yellow);
+            text-shadow: 2px 2px 0 var(--red-dark);
+            margin-bottom: 20px;
+            opacity: 0.85;
+        }
+
+        /* ── Card principal ── */
         .container {
-            width: 90%;
+            width: 100%;
             max-width: 400px;
             background: var(--card-bg);
-            padding: 30px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            padding: 30px 28px;
+            border-radius: 24px;
+            border: 1px solid rgba(200,0,10,0.25);
+            box-shadow:
+                0 20px 60px rgba(0,0,0,0.6),
+                0 0 0 1px rgba(255,208,0,0.04);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            animation: cardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         }
 
+        @keyframes cardIn {
+            from { transform: translateY(30px) scale(0.95); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        /* ── Header PIX ── */
         .pix-header {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
+            width: 100%;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
         }
 
-        .pix-logo {
-            width: 30px;
-            height: 30px;
-            background: var(--pix-color);
-            border-radius: 5px;
+        .pix-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(50,188,173,0.1);
+            border: 1px solid rgba(50,188,173,0.3);
+            padding: 6px 16px;
+            border-radius: 30px;
         }
 
-        h1 { font-size: 1.5rem; margin: 0; }
+        .pix-diamond {
+            width: 18px;
+            height: 18px;
+            background: var(--pix);
+            transform: rotate(45deg);
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .pix-badge-text {
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--pix);
+        }
+
+        .pix-title {
+            font-family: 'Bangers', cursive;
+            font-size: 1.8rem;
+            letter-spacing: 3px;
+            color: white;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+        }
+
+        /* ── Valor ── */
+        .valor-container {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .valor-label {
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .valor-reais {
+            font-family: 'Bangers', cursive;
+            font-size: 3rem;
+            letter-spacing: 3px;
+            color: var(--yellow);
+            text-shadow: 3px 3px 0 var(--red-dark), 0 0 30px rgba(255,208,0,0.2);
+            display: block;
+            line-height: 1;
+        }
+
+        /* ── QR Code ── */
+        .qr-wrapper {
+            position: relative;
+            margin-bottom: 22px;
+        }
 
         .qr-container {
             background: white;
-            padding: 15px;
-            border-radius: 15px;
-            margin: 20px 0;
+            padding: 16px;
+            border-radius: 18px;
             display: inline-block;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5), 0 0 0 3px rgba(50,188,173,0.3);
+            position: relative;
+        }
+
+        /* Cantos decorativos no QR */
+        .qr-container::before,
+        .qr-container::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-color: var(--pix);
+            border-style: solid;
+        }
+        .qr-container::before {
+            top: -2px; left: -2px;
+            border-width: 3px 0 0 3px;
+            border-radius: 4px 0 0 0;
+        }
+        .qr-container::after {
+            bottom: -2px; right: -2px;
+            border-width: 0 3px 3px 0;
+            border-radius: 0 0 4px 0;
         }
 
         .qr-container img {
             display: block;
-            width: 100%;
-            max-width: 250px;
+            width: 210px;
             height: auto;
         }
 
-        .valor-container {
-            margin-bottom: 25px;
+        .qr-scan-hint {
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--pix);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 4px 14px;
+            border-radius: 20px;
+            white-space: nowrap;
         }
 
-        .valor-label { color: #888; font-size: 0.9rem; text-transform: uppercase; }
-        .valor-reais { 
-            display: block; 
-            font-size: 2.2rem; 
-            font-weight: bold; 
-            color: var(--pix-color); 
+        /* ── Instruções ── */
+        .instrucoes {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.4);
+            line-height: 1.6;
+            text-align: center;
+            margin: 18px 0 22px;
+            padding: 14px 16px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+            width: 100%;
         }
 
+        .instrucoes strong {
+            color: rgba(255,255,255,0.7);
+            font-weight: 800;
+        }
+
+        /* ── Botão confirmar ── */
         .btn-confirmar {
-            background-color: var(--pix-color);
+            background: linear-gradient(135deg, var(--pix) 0%, var(--pix-dark) 100%);
             color: white;
             border: none;
             padding: 18px 30px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border-radius: 12px;
+            font-family: 'Bangers', cursive;
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            border-radius: 14px;
             width: 100%;
             cursor: pointer;
-            transition: transform 0.2s, filter 0.2s;
             text-decoration: none;
-            display: inline-block;
-            box-sizing: border-box;
+            display: block;
+            text-align: center;
+            box-shadow: 0 6px 0 var(--pix-dark), 0 10px 25px rgba(50,188,173,0.25);
+            transition: all 0.15s ease;
         }
 
         .btn-confirmar:hover {
-            filter: brightness(1.1);
-            transform: translateY(-2px);
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 var(--pix-dark), 0 16px 35px rgba(50,188,173,0.35);
         }
 
-        .instrucoes {
-            margin-top: 20px;
-            font-size: 0.85rem;
-            color: #aaa;
-            line-height: 1.4;
+        .btn-confirmar:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 var(--pix-dark), 0 4px 15px rgba(50,188,173,0.2);
         }
 
+        /* ── Botão cancelar ── */
         .btn-cancelar {
-            margin-top: 25px;
+            margin-top: 16px;
             display: inline-block;
-            color: #666;
+            color: rgba(255,255,255,0.25);
             text-decoration: none;
-            font-size: 0.9rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: color 0.2s;
         }
+
+        .btn-cancelar:hover { color: rgba(255,77,77,0.7); }
+
+        /* ── Timer visual ── */
+        .timer-bar {
+            width: 100%;
+            height: 3px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 2px;
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--pix), var(--yellow));
+            border-radius: 2px;
+            animation: timerAnim 120s linear forwards;
+        }
+
+        @keyframes timerAnim {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+		
+		@font-face {
+        font-family: 'Bangers';
+        src: url('/static/fonts/Bangers-Regular.ttf') format('truetype');
+        font-weight: 400;
+		}
+		@font-face {
+        font-family: 'Nunito';
+        src: url('/static/fonts/Nunito-Bold.ttf') format('truetype');
+        font-weight: 700;
+		}
+		@font-face {
+		font-family: 'Nunito';
+        src: url('/static/fonts/Nunito-ExtraBold.ttf') format('truetype');
+        font-weight: 800;
+		}
+		@font-face {
+        font-family: 'Nunito';
+        src: url('/static/fonts/Nunito-Black.ttf') format('truetype');
+        font-weight: 900;
+		}	
+		
     </style>
 </head>
 <script>
-
-    // Bloqueia o arrastar para baixo (refresh)
     document.addEventListener('touchmove', function(e) {
         e.preventDefault();
     }, { passive: false });
-
-    // Bloqueia o menu de "copiar/colar" ao segurar o dedo
     document.addEventListener('contextmenu', e => e.preventDefault());
 </script>
 <body>
 
+    <div class="top-stripe"></div>
+
+    <div class="brand-top">Big Big Lanches</div>
+
     <div class="container">
+
         <div class="pix-header">
-            <div class="pix-logo"></div>
-            <h1>Pagamento Instantâneo</h1>
+            <div class="pix-badge">
+                <div class="pix-diamond"></div>
+                <span class="pix-badge-text">Pagamento PIX</span>
+            </div>
+            <div class="pix-title">Pagamento Instantâneo</div>
         </div>
 
         <div class="valor-container">
@@ -139,22 +351,31 @@
             <span class="valor-reais">R$ {{ "%.2f"|format(valor|default(0)) }}</span>
         </div>
 
-        <div class="qr-container">
-            <img src="/{{ qr }}" alt="QR Code PIX">
+        <div class="timer-bar">
+            <div class="timer-fill"></div>
+        </div>
+
+        <div class="qr-wrapper">
+            <div class="qr-container">
+                <img src="/{{ qr }}" alt="QR Code PIX">
+            </div>
+            <div class="qr-scan-hint">📷 Escaneie pelo app do banco</div>
         </div>
 
         <p class="instrucoes">
-            Escaneie o QR Code acima pelo app do seu banco. <br>
-            <strong>Após o atendente confirmar o pagamento, ele clicará no botão abaixo.</strong>
+            Abra o app do seu banco e escaneie o QR Code acima.<br><br>
+            <strong>Após confirmar o pagamento, pressione o botão abaixo para finalizar.</strong>
         </p>
 
         <a href="/pagamento/confirmar/{{ pedido_id }}" class="btn-confirmar">
-            JÁ PAGUEI, FINALIZAR!
+            ✅ Já Paguei, Finalizar!
         </a>
 
-        <a href="/pedido/fazer" class="btn-cancelar" onclick="return confirm('Se sair agora, o pedido será cancelado. Continuar?')">
-            Voltar e alterar pedido
+        <a href="/pedido/fazer" class="btn-cancelar"
+            onclick="return confirm('Se sair agora, o pedido será cancelado. Continuar?')">
+            ← Voltar e alterar pedido
         </a>
+
     </div>
 
 </body>
