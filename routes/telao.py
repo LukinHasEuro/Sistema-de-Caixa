@@ -14,7 +14,7 @@ def telao():
     # Mostra se for 'em_preparo' OU se for 'pronto' feito DEPOIS do limite.
     pedidos = conn.execute(
         """
-        SELECT codigo, status 
+        SELECT codigo, status, nome_cliente
         FROM pedidos 
         WHERE status = 'em_preparo' 
            OR (status = 'pronto' AND pronto_em > ?)

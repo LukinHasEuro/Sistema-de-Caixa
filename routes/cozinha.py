@@ -7,29 +7,27 @@ cozinha_bp = Blueprint("cozinha", __name__, url_prefix="/cozinha")
 @cozinha_bp.route("/")
 def cozinha():
     conn = get_connection()
-    # 1. Buscamos todos os pedidos em preparo
+
     pedidos_rows = conn.execute(
         """
-        SELECT id, codigo, total
+        SELECT id, codigo, total, nome_cliente
         FROM pedidos
         WHERE status = 'em_preparo'
         ORDER BY id
         """
     ).fetchall()
-    
+
     pedidos_com_itens = []
-    
-    # 2. Para cada pedido, buscamos os itens, observações e quantidade
+
     for pedido in pedidos_rows:
         itens_rows = conn.execute(
             """
-            SELECT nome, observacao, quantidade 
-            FROM itens_pedido 
+            SELECT nome, observacao, quantidade
+            FROM itens_pedido
             WHERE pedido_id = ?
             """, (pedido['id'],)
         ).fetchall()
-        
-        # Convertemos para lista de dicionários reais para evitar o erro do .get no template/impressão
+
         itens_processados = []
         for item in itens_rows:
             itens_processados.append({
@@ -37,22 +35,23 @@ def cozinha():
                 'observacao': item['observacao'],
                 'quantidade': item['quantidade'] if 'quantidade' in item.keys() else 1
             })
-        
-        # Criamos um dicionário combinando os dados do pedido com seus itens
+
         pedidos_com_itens.append({
             'id': pedido['id'],
             'codigo': pedido['codigo'],
             'total': pedido['total'],
+            'nome_cliente': pedido['nome_cliente'] or '',
             'itens': itens_processados
         })
-        
+
     conn.close()
     return render_template("cozinha/index.html", pedidos=pedidos_com_itens)
+
 
 @cozinha_bp.route("/pronto/<int:pedido_id>")
 def marcar_pronto(pedido_id):
     agora_br = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    
+
     conn = get_connection()
     conn.execute(
         """
@@ -66,6 +65,7 @@ def marcar_pronto(pedido_id):
     conn.commit()
     conn.close()
     return redirect("/cozinha")
+
 
 @cozinha_bp.route("/entregar/<int:pedido_id>", methods=["POST"])
 def entregar(pedido_id):

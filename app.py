@@ -3,6 +3,7 @@ from database import init_db
 from routes.pagamento import pagamento_bp
 from routes.telao import telao_bp
 from routes.admin import admin_bp
+# from routes.nomes_proibidos import nome_valido
 import os
 app = Flask(__name__)
 init_db()

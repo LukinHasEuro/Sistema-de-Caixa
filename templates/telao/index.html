@@ -191,6 +191,22 @@
             animation: flamePulse 1.2s ease-in-out infinite;
         }
 
+		.status-preparo .nome-cliente {
+			font-size: clamp(0.85rem, 2vw, 1rem);
+			font-weight: 900;
+			color: rgba(255,255,255,0.55);
+			text-transform: uppercase;
+			letter-spacing: 2px;
+		}
+
+.status-pronto .nome-cliente {
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    font-weight: 900;
+    color: rgba(255,255,255,0.85);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
         @keyframes flamePulse {
             0%, 100% { transform: scale(1); filter: brightness(1); }
             50% { transform: scale(1.15); filter: brightness(1.3); }
@@ -377,16 +393,22 @@
             {% for p in pedidos %}
             <div class="card {% if p.status == 'em_preparo' %}status-preparo{% else %}status-pronto{% endif %}">
                 {% if p.status == 'em_preparo' %}
-                    <div class="card-icon">🔥</div>
-                    <div class="label">Preparando</div>
-                    <div class="codigo">{{ p.codigo }}</div>
-                    <div class="status-bar"><div class="status-bar-fill"></div></div>
-                {% else %}
-                    <div class="card-icon">✅</div>
-                    <div class="label">Pedido Pronto</div>
-                    <div class="codigo">{{ p.codigo }}</div>
-                    <div class="retire-badge">⬆ Retire no balcão</div>
-                {% endif %}
+					<div class="card-icon">🔥</div>
+					<div class="label">Preparando</div>
+					<div class="codigo">{{ p.codigo }}</div>
+					{% if p.nome_cliente %}
+					<div class="nome-cliente">{{ p.nome_cliente }}</div>
+					{% endif %}
+					<div class="status-bar"><div class="status-bar-fill"></div></div>
+					{% else %}
+					<div class="card-icon">✅</div>
+					<div class="label">Pedido Pronto</div>
+					<div class="codigo">{{ p.codigo }}</div>
+					{% if p.nome_cliente %}
+					<div class="nome-cliente">{{ p.nome_cliente }}</div>
+			{% endif %}
+    <div class="retire-badge">⬆ Retire no balcão</div>
+{% endif %}
             </div>
             {% endfor %}
         </div>

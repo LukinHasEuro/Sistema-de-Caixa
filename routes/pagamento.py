@@ -10,20 +10,16 @@ pagamento_bp = Blueprint("pagamento", __name__, url_prefix="/pagamento")
 
 @pagamento_bp.route("/pix/<int:pedido_id>")
 def pix(pedido_id):
-    # 1. Conecta ao banco para buscar o valor real do pedido
     conn = get_connection()
     pedido = conn.execute("SELECT total FROM pedidos WHERE id = ?", (pedido_id,)).fetchone()
     conn.close()
 
-    # 2. Verifica se o pedido existe e pega o valor
     valor_total = pedido[0] if pedido else 0
-
-    # 3. Gera o QR Code
     qr = gerar_qr(f"PIX_FAKE_PEDIDO_{pedido_id}", pedido_id)
 
-    return render_template("pagamento/pix.html", 
-                           pedido_id=pedido_id, 
-                           qr=qr, 
+    return render_template("pagamento/pix.html",
+                           pedido_id=pedido_id,
+                           qr=qr,
                            valor=valor_total)
 
 @pagamento_bp.route("/dinheiro/<int:pedido_id>")
@@ -38,54 +34,50 @@ def dinheiro(pedido_id):
 def confirmar(pedido_id):
     conn = get_connection()
     cur = conn.cursor()
-    
-    cur.execute("SELECT codigo, status FROM pedidos WHERE id = ?", (pedido_id,))
+
+    cur.execute("SELECT codigo, status, nome_cliente FROM pedidos WHERE id = ?", (pedido_id,))
     pedido = cur.fetchone()
 
     if not pedido:
         conn.close()
         return "Pedido não encontrado", 404
 
-    codigo_row = pedido['codigo'] if isinstance(pedido, dict) or hasattr(pedido, 'keys') else pedido[0]
+    codigo_row    = pedido['codigo']
+    nome_cliente  = pedido['nome_cliente'] or ''
 
-    # Busca itens COM QUANTIDADE para impressão e tela
+    cur.execute("SELECT nome, observacao, quantidade FROM itens_pedido WHERE pedido_id = ?", (pedido_id,))
+    itens_para_cozinha = cur.fetchall()
+
     if not codigo_row or codigo_row == '---':
         codigo = gerar_codigo()
-        cur.execute("UPDATE pedidos SET status = 'em_preparo', codigo = ? WHERE id = ?", (codigo, pedido_id))
-        
-        # SQL atualizado para pegar quantidade também
-        cur.execute("SELECT nome, observacao, quantidade FROM itens_pedido WHERE pedido_id = ?", (pedido_id,))
-        itens_para_cozinha = cur.fetchall()
-        
+        cur.execute(
+            "UPDATE pedidos SET status = 'em_preparo', codigo = ? WHERE id = ?",
+            (codigo, pedido_id)
+        )
         conn.commit()
-        
+
         try:
-            imprimir_codigo(codigo, itens_para_cozinha) 
+            imprimir_codigo(codigo, itens_para_cozinha, nome_cliente)
         except Exception as e:
             print(f"Erro ao imprimir: {e}")
-            
+
         salvar_backup_excel()
     else:
         codigo = codigo_row
-        cur.execute("SELECT nome, observacao, quantidade FROM itens_pedido WHERE pedido_id = ?", (pedido_id,))
-        itens_para_cozinha = cur.fetchall()
-    
+
     conn.close()
 
-    # Monta a lista visual para o cliente no tablet
+    # Monta lista visual para o cliente
     lista_html = ""
     for item in itens_para_cozinha:
-        if isinstance(item, dict) or hasattr(item, 'keys'):
-            nome, obs, qtd = item['nome'], item['observacao'], item['quantidade']
-        else:
-            nome, obs, qtd = item[0], item[1], item[2]
-        
-        # Exibe "2x Hamburguer" na tela de confirmação
+        nome = item['nome']
+        obs  = item['observacao']
+        qtd  = item['quantidade']
+
         lista_html += f"<li style='margin-bottom:10px;'>{qtd}x <strong>{nome}</strong>"
         if obs and obs.strip():
             lista_html += f" <br><span style='color:#ff4444; font-size:0.9rem;'>({obs})</span>"
         lista_html += "</li>"
-
 
     return f"""
     <!DOCTYPE html>
@@ -102,25 +94,21 @@ def confirmar(pedido_id):
                 font-family: 'Bangers';
                 src: url('/static/fonts/Bangers-Regular.ttf') format('truetype');
                 font-weight: 400;
-                font-display: swap;
             }}
             @font-face {{
                 font-family: 'Nunito';
                 src: url('/static/fonts/Nunito-Bold.ttf') format('truetype');
                 font-weight: 700;
-                font-display: swap;
             }}
             @font-face {{
                 font-family: 'Nunito';
                 src: url('/static/fonts/Nunito-ExtraBold.ttf') format('truetype');
                 font-weight: 800;
-                font-display: swap;
             }}
             @font-face {{
                 font-family: 'Nunito';
                 src: url('/static/fonts/Nunito-Black.ttf') format('truetype');
                 font-weight: 900;
-                font-display: swap;
             }}
 
             :root {{
@@ -147,7 +135,6 @@ def confirmar(pedido_id):
                     radial-gradient(ellipse at bottom right, rgba(255,208,0,0.06) 0%, transparent 55%);
             }}
 
-            /* ── Faixa topo ── */
             .top-stripe {{
                 position: fixed;
                 top: 0; left: 0; right: 0;
@@ -162,7 +149,6 @@ def confirmar(pedido_id):
                 100% {{ background-position: 300% 0%; }}
             }}
 
-            /* ── Layout ── */
             .main-container {{
                 text-align: center;
                 padding: 24px 20px;
@@ -174,7 +160,6 @@ def confirmar(pedido_id):
                 gap: 0;
             }}
 
-            /* ── Brand ── */
             .brand {{
                 font-family: 'Bangers', 'Impact', sans-serif;
                 font-size: 1.3rem;
@@ -185,7 +170,6 @@ def confirmar(pedido_id):
                 margin-bottom: 16px;
             }}
 
-            /* ── Título ── */
             .titulo-confirmado {{
                 font-family: 'Bangers', 'Impact', sans-serif;
                 font-size: clamp(2rem, 7vw, 3rem);
@@ -210,9 +194,8 @@ def confirmar(pedido_id):
                 margin-bottom: 20px;
             }}
 
-            /* ── Senha Box ── */
             .senha-box {{
-                margin: auto 5 18px;
+                margin: auto 0 18px;
                 width: 220px;
                 background: var(--card-bg);
                 padding: 20px 24px;
@@ -245,7 +228,16 @@ def confirmar(pedido_id):
                 letter-spacing: 4px;
             }}
 
-            /* ── Resumo ── */
+            .nome-cliente-box {{
+                font-size: 0.75rem;
+                font-weight: 900;
+                letter-spacing: 3px;
+                text-transform: uppercase;
+                color: rgba(255,255,255,0.45);
+                margin-top: 6px;
+                display: block;
+            }}
+
             .resumo-box {{
                 max-width: 360px;
                 width: 90%;
@@ -271,52 +263,38 @@ def confirmar(pedido_id):
 
             .resumo-box ul {{
                 list-style: none;
-                padding: 0;
-                margin: 0;
-                font-size: 1rem;
-                font-weight: 700;
-                display: flex;
-                flex-direction: column;
-                gap: 4px;
+                padding: 0; margin: 0;
+                font-size: 1rem; font-weight: 700;
+                display: flex; flex-direction: column; gap: 4px;
             }}
 
             .resumo-box ul li {{
                 color: rgba(255,255,255,0.85);
-                display: flex;
-                align-items: baseline;
-                gap: 8px;
+                display: flex; align-items: baseline; gap: 8px;
             }}
 
             .resumo-box ul li::before {{
                 content: '•';
                 color: var(--yellow);
-                font-size: 1.2rem;
-                line-height: 1;
+                font-size: 1.2rem; line-height: 1;
             }}
 
-            /* ── Acompanhe ── */
             .acompanhe {{
                 color: rgba(255,255,255,0.3);
-                font-size: 0.78rem;
-                font-weight: 700;
-                letter-spacing: 2px;
-                text-transform: uppercase;
+                font-size: 0.78rem; font-weight: 700;
+                letter-spacing: 2px; text-transform: uppercase;
                 margin-bottom: 18px;
             }}
 
-            /* ── Botão Novo Pedido ── */
             .btn-novo {{
                 font-family: 'Bangers', 'Impact', sans-serif;
                 color: var(--dark);
                 background: linear-gradient(135deg, var(--yellow), var(--yellow-dark));
                 text-decoration: none;
-                font-size: 1.3rem;
-                letter-spacing: 4px;
-                padding: 16px 44px;
-                border-radius: 50px;
+                font-size: 1.3rem; letter-spacing: 4px;
+                padding: 16px 44px; border-radius: 50px;
                 box-shadow: 0 6px 0 var(--yellow-dark), 0 10px 25px rgba(255,208,0,0.25);
-                transition: all 0.15s ease;
-                display: inline-block;
+                transition: all 0.15s ease; display: inline-block;
                 animation: popIn 0.6s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
             }}
             .btn-novo:active {{
@@ -324,41 +302,28 @@ def confirmar(pedido_id):
                 box-shadow: 0 1px 0 var(--yellow-dark), 0 4px 12px rgba(255,208,0,0.2);
             }}
 
-            /* ── Timer ── */
             .timer-wrap {{
                 margin-top: 16px;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 6px;
+                display: flex; flex-direction: column; align-items: center; gap: 6px;
             }}
 
             .timer-texto {{
                 color: rgba(255,255,255,0.25);
-                font-size: 0.75rem;
-                font-weight: 700;
-                letter-spacing: 2px;
+                font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;
             }}
 
-            .timer-texto span {{
-                color: var(--yellow);
-                font-weight: 900;
-            }}
+            .timer-texto span {{ color: var(--yellow); font-weight: 900; }}
 
             .timer-bar {{
-                width: 140px;
-                height: 3px;
+                width: 140px; height: 3px;
                 background: rgba(255,255,255,0.07);
-                border-radius: 2px;
-                overflow: hidden;
+                border-radius: 2px; overflow: hidden;
             }}
 
             .timer-fill {{
-                height: 100%;
-                width: 100%;
+                height: 100%; width: 100%;
                 background: linear-gradient(90deg, var(--red), var(--yellow));
-                border-radius: 2px;
-                transform-origin: left;
+                border-radius: 2px; transform-origin: left;
                 animation: timerShrink 10s linear forwards;
             }}
 
@@ -381,6 +346,7 @@ def confirmar(pedido_id):
             <div class="senha-box">
                 <span class="senha-label">Sua Senha</span>
                 <span class="senha-numero">{codigo}</span>
+                {"" if not nome_cliente else f'<span class="nome-cliente-box">👤 {nome_cliente}</span>'}
             </div>
 
             <div class="resumo-box">

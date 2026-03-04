@@ -5,21 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta charset="UTF-8">
     <title>Big Big Lanches — Cardápio</title>
-  <!--  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet"> -->
     <style>
+        @font-face {
+            font-family: 'Bangers';
+            src: url('/static/fonts/Bangers-Regular.ttf') format('truetype');
+            font-weight: 400;
+        }
+        @font-face {
+            font-family: 'Nunito';
+            src: url('/static/fonts/Nunito-Bold.ttf') format('truetype');
+            font-weight: 700;
+        }
+        @font-face {
+            font-family: 'Nunito';
+            src: url('/static/fonts/Nunito-ExtraBold.ttf') format('truetype');
+            font-weight: 800;
+        }
+        @font-face {
+            font-family: 'Nunito';
+            src: url('/static/fonts/Nunito-Black.ttf') format('truetype');
+            font-weight: 900;
+        }
+
         :root {
             --red: #c8000a;
             --red-dark: #8c0007;
-            --red-light: #ff1a26;
             --yellow: #FFD000;
             --yellow-dark: #e6a800;
             --dark: #140001;
             --card-bg: #1e0203;
-            --item-bg: #2a0305;
             --text: #f5f5f5;
             --border: rgba(200,0,10,0.2);
             --danger: #ff4d4d;
-            --success: #00e676;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,7 +45,6 @@
             font-family: 'Nunito', sans-serif;
             background-color: var(--dark);
             color: var(--text);
-            padding: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -41,7 +57,7 @@
         .container {
             width: 100%;
             max-width: 520px;
-            padding: 0 16px 160px;
+            padding: 0 16px 200px;
         }
 
         /* ── Header ── */
@@ -53,7 +69,6 @@
             margin-bottom: 20px;
             border-bottom: 2px solid transparent;
             border-image: linear-gradient(90deg, var(--red), var(--yellow), var(--red)) 1;
-            position: relative;
         }
 
         .header-left .brand {
@@ -75,7 +90,7 @@
         }
 
         .btn-cancelar {
-            background: rgba(255, 77, 77, 0.08);
+            background: rgba(255,77,77,0.08);
             color: var(--danger);
             border: 1px solid rgba(255,77,77,0.4);
             padding: 8px 16px;
@@ -85,11 +100,6 @@
             font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 1px;
-            transition: 0.2s;
-        }
-
-        .btn-cancelar:hover {
-            background: rgba(255,77,77,0.18);
         }
 
         /* ── Section Label ── */
@@ -104,12 +114,7 @@
         }
 
         /* ── Item Cards ── */
-        .itens-lista {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-bottom: 28px;
-        }
+        .itens-lista { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
 
         .item-card {
             background: var(--card-bg);
@@ -135,50 +140,21 @@
             transition: 0.2s;
         }
 
-        .item-card:hover::before, .item-card:active::before { opacity: 1; }
+        .item-card:active::before { opacity: 1; }
+        .item-card:active { transform: scale(0.97); }
 
-        .item-card:hover {
-            background: #2a0305;
-            border-color: rgba(200,0,10,0.4);
-            transform: translateX(3px);
-        }
-
-        .item-card:active {
-            transform: scale(0.97);
-        }
-
-        .item-nome {
-            font-size: 1.05rem;
-            font-weight: 800;
-            display: block;
-            margin-bottom: 3px;
-            color: #fff;
-        }
-
-        .item-preco {
-            color: var(--yellow);
-            font-weight: 900;
-            font-size: 1rem;
-        }
+        .item-nome { font-size: 1.05rem; font-weight: 800; display: block; margin-bottom: 3px; color: #fff; }
+        .item-preco { color: var(--yellow); font-weight: 900; font-size: 1rem; }
 
         .add-badge {
             background: linear-gradient(135deg, var(--yellow), var(--yellow-dark));
             color: var(--dark);
-            width: 34px;
-            height: 34px;
+            width: 34px; height: 34px;
             border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            font-size: 1.3rem;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 1.3rem;
             box-shadow: 0 4px 12px rgba(255,208,0,0.3);
             flex-shrink: 0;
-            transition: 0.2s;
-        }
-
-        .item-card:hover .add-badge {
-            transform: scale(1.15) rotate(10deg);
         }
 
         /* ── Carrinho ── */
@@ -194,233 +170,330 @@
         .carrinho-header {
             background: linear-gradient(135deg, #200305, #300406);
             padding: 14px 18px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            display: flex; align-items: center; gap: 10px;
             border-bottom: 1px solid rgba(200,0,10,0.3);
-        }
-
-        .carrinho-header-icon {
-            font-size: 1.2rem;
         }
 
         .carrinho-header-text {
             font-family: 'Bangers', cursive;
-            font-size: 1.2rem;
-            letter-spacing: 2px;
-            color: var(--yellow);
+            font-size: 1.2rem; letter-spacing: 2px; color: var(--yellow);
         }
 
-        .lista-carrinho {
-            padding: 8px 16px;
-        }
+        .lista-carrinho { padding: 8px 16px; }
 
         .msg-vazio {
-            color: rgba(255,255,255,0.25);
-            font-style: italic;
-            text-align: center;
-            padding: 20px 0;
-            font-size: 0.9rem;
+            color: rgba(255,255,255,0.25); font-style: italic;
+            text-align: center; padding: 20px 0; font-size: 0.9rem;
         }
 
         .item-selecionado {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 13px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.06);
-            gap: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.06); gap: 10px;
         }
-
         .item-selecionado:last-child { border-bottom: none; }
 
         .qtd-tag {
             background: linear-gradient(135deg, var(--red), var(--red-dark));
-            color: #fff;
-            padding: 2px 9px;
-            border-radius: 6px;
-            font-weight: 900;
-            margin-right: 8px;
-            font-size: 0.85rem;
-            letter-spacing: 0.5px;
+            color: #fff; padding: 2px 9px; border-radius: 6px;
+            font-weight: 900; margin-right: 8px; font-size: 0.85rem;
         }
 
-        .item-nome-carrinho {
-            font-weight: 800;
-            font-size: 0.95rem;
-        }
-
-        .obs-text {
-            color: rgba(255,100,100,0.85);
-            font-size: 0.78rem;
-            display: block;
-            margin-top: 3px;
-            font-style: italic;
-        }
-
-        .item-preco-carrinho {
-            font-weight: 900;
-            color: var(--yellow);
-            font-size: 0.95rem;
-            white-space: nowrap;
-        }
+        .item-nome-carrinho { font-weight: 800; font-size: 0.95rem; }
+        .obs-text { color: rgba(255,100,100,0.85); font-size: 0.78rem; display: block; margin-top: 3px; font-style: italic; }
+        .item-preco-carrinho { font-weight: 900; color: var(--yellow); font-size: 0.95rem; white-space: nowrap; }
 
         .btn-remover {
-            background: none;
-            border: none;
-            color: rgba(255,77,77,0.6);
-            font-size: 0.75rem;
-            cursor: pointer;
-            text-decoration: underline;
-            font-family: 'Nunito', sans-serif;
-            font-weight: 700;
-            transition: 0.2s;
-            display: block;
-            text-align: right;
+            background: none; border: none; color: rgba(255,77,77,0.6);
+            font-size: 0.75rem; cursor: pointer; text-decoration: underline;
+            font-family: 'Nunito', sans-serif; font-weight: 700; display: block; text-align: right;
         }
 
-        .btn-remover:hover { color: var(--danger); }
-
-        /* ── Total no carrinho ── */
         .carrinho-total {
             background: rgba(255,208,0,0.05);
             border-top: 1px solid rgba(255,208,0,0.15);
-            padding: 12px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            padding: 12px 16px; display: flex;
+            justify-content: space-between; align-items: center;
         }
 
-        .total-label {
-            font-weight: 900;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: rgba(255,255,255,0.5);
+        .total-label { font-weight: 900; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.5); }
+        .total-valor { font-family: 'Bangers', cursive; font-size: 1.5rem; color: var(--yellow); letter-spacing: 2px; text-shadow: 1px 1px 0 var(--red-dark); }
+
+        /* ── Alertas ── */
+        .alerta-erro {
+            background: rgba(255,77,77,0.1);
+            border: 1px solid rgba(255,77,77,0.35);
+            border-left: 4px solid var(--danger);
+            color: #ff8080; padding: 12px 16px; border-radius: 10px;
+            font-size: 0.85rem; font-weight: 700; margin-bottom: 16px;
+            display: flex; align-items: center; gap: 8px;
         }
 
-        .total-valor {
-            font-family: 'Bangers', cursive;
-            font-size: 1.5rem;
-            color: var(--yellow);
-            letter-spacing: 2px;
-            text-shadow: 1px 1px 0 var(--red-dark);
-        }
-
-        /* ── Pagamento ── */
-        .pagamento-section {
-            margin-bottom: 8px;
-        }
+        /* ── Campo Nome (display clicável) ── */
+        .nome-section { margin-bottom: 16px; }
 
         .pagamento-title {
-            font-size: 0.7rem;
-            font-weight: 900;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.35);
-            margin-bottom: 10px;
-            padding-left: 4px;
+            font-size: 0.7rem; font-weight: 900; letter-spacing: 4px;
+            text-transform: uppercase; color: rgba(255,255,255,0.35);
+            margin-bottom: 10px; padding-left: 4px;
         }
+
+        .nome-display-wrap {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            display: flex; align-items: center; gap: 10px;
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .nome-display-wrap.ativo {
+            border-color: var(--yellow);
+            box-shadow: 0 0 0 3px rgba(255,208,0,0.08);
+        }
+
+        .nome-display-wrap.erro { border-color: var(--danger); }
+
+        .nome-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+        .nome-display-texto {
+            font-size: 1.05rem; font-weight: 800; color: white;
+            flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .nome-display-texto.placeholder { color: rgba(255,255,255,0.22); font-weight: 600; }
+
+        .nome-counter { font-size: 0.7rem; font-weight: 900; color: rgba(255,255,255,0.2); flex-shrink: 0; }
+
+        /* ── Pagamento ── */
+        .pagamento-section { margin-bottom: 8px; }
 
         .metodo-option {
-            display: flex;
-            align-items: center;
-            background: var(--card-bg);
-            padding: 14px 18px;
-            border-radius: 12px;
-            margin-bottom: 8px;
-            cursor: pointer;
-            border: 1px solid var(--border);
-            transition: 0.2s;
-            gap: 12px;
+            display: flex; align-items: center;
+            background: var(--card-bg); padding: 14px 18px;
+            border-radius: 12px; margin-bottom: 8px;
+            cursor: pointer; border: 1px solid var(--border); gap: 12px;
         }
+        .metodo-option:has(input:checked) { border-color: var(--yellow); background: rgba(255,208,0,0.05); }
+        .metodo-option input[type="radio"] { accent-color: var(--yellow); width: 18px; height: 18px; }
+        .metodo-label { font-weight: 800; font-size: 0.95rem; }
 
-        .metodo-option:has(input:checked) {
-            border-color: var(--yellow);
-            background: rgba(255,208,0,0.05);
-        }
-
-        .metodo-option input[type="radio"] {
-            accent-color: var(--yellow);
-            width: 18px;
-            height: 18px;
-        }
-
-        .metodo-label {
-            font-weight: 800;
-            font-size: 0.95rem;
-        }
-
-        /* ── Footer fixo ── */
+        /* ── Footer ── */
         .footer {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background: linear-gradient(180deg, transparent 0%, rgba(20,0,1,0.95) 30%, #140001 100%);
-            padding: 16px 20px 24px;
-            box-sizing: border-box;
-            z-index: 100;
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: linear-gradient(180deg, transparent 0%, rgba(20,0,1,0.97) 25%, #140001 100%);
+            padding: 12px 20px 24px; box-sizing: border-box; z-index: 100;
         }
 
         .btn-finalizar {
             background: linear-gradient(135deg, var(--yellow) 0%, var(--yellow-dark) 100%);
-            color: var(--dark);
-            border: none;
-            padding: 18px;
-            font-size: 1.15rem;
-            font-weight: 900;
-            font-family: 'Bangers', cursive;
-            letter-spacing: 4px;
-            border-radius: 14px;
+            color: var(--dark); border: none; padding: 18px;
+            font-size: 1.15rem; font-weight: 900;
+            font-family: 'Bangers', cursive; letter-spacing: 4px;
+            border-radius: 14px; width: 100%; cursor: pointer;
+            box-shadow: 0 6px 0 var(--yellow-dark), 0 10px 25px rgba(255,208,0,0.25);
+            transition: all 0.15s ease; text-transform: uppercase;
+        }
+        .btn-finalizar:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--yellow-dark); }
+        .btn-finalizar:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        /* ══════════════════════════════════════════
+           TECLADO BUILT-IN
+        ══════════════════════════════════════════ */
+        .teclado-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(5px);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .teclado-overlay.ativo {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .teclado-box {
             width: 100%;
+            max-width: 680px;
+            background: #180102;
+            border-top: 4px solid var(--red);
+            border-radius: 28px 28px 0 0;
+            padding: 18px 16px 32px;
+            box-shadow: 0 -24px 70px rgba(0,0,0,0.8);
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+
+        .teclado-overlay.ativo .teclado-box {
+            transform: translateY(0);
+        }
+
+        /* Preview dentro do teclado */
+        .teclado-preview {
+            background: var(--card-bg);
+            border: 1px solid rgba(200,0,10,0.3);
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .teclado-preview-label {
+            font-size: 0.65rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
+            white-space: nowrap;
+        }
+
+        .teclado-preview-texto {
+            font-family: 'Bangers', cursive;
+            font-size: 1.8rem;
+            letter-spacing: 4px;
+            color: var(--yellow);
+            text-shadow: 2px 2px 0 var(--red-dark);
+            flex: 1;
+            text-align: center;
+            min-height: 2rem;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .teclado-preview-counter {
+            font-size: 0.75rem;
+            font-weight: 900;
+            color: rgba(255,255,255,0.25);
+            white-space: nowrap;
+        }
+
+        /* Cursor piscante */
+        .cursor-pisca {
+            display: inline-block;
+            width: 3px;
+            height: 1.6rem;
+            background: var(--yellow);
+            margin-left: 3px;
+            vertical-align: middle;
+            border-radius: 2px;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Grid de teclas */
+        .teclado-linhas { display: flex; flex-direction: column; gap: 8px; }
+
+        .teclado-linha {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* Tecla base */
+        .tecla {
+            background: linear-gradient(180deg, #2e0406 0%, #200304 100%);
+            border: 1px solid rgba(200,0,10,0.25);
+            border-bottom: 3px solid rgba(150,0,5,0.6);
+            color: white;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            border-radius: 10px;
+            height: 56px;
+            flex: 1;
+            max-width: 64px;
+            min-width: 44px;
             cursor: pointer;
-            box-shadow:
-                0 6px 0 var(--yellow-dark),
-                0 10px 25px rgba(255,208,0,0.25);
-            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.08s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        .tecla:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+            background: linear-gradient(180deg, #450608 0%, #300405 100%);
+            color: var(--yellow);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Teclas especiais */
+        .tecla-backspace {
+            flex: 1.6;
+            max-width: 90px;
+            background: linear-gradient(180deg, #3a0204 0%, #280203 100%);
+            border-color: rgba(255,77,77,0.25);
+            border-bottom-color: rgba(200,0,0,0.5);
+            color: #ff6b6b;
+            font-size: 1.3rem;
+        }
+        .tecla-backspace:active { color: #ff9999; background: linear-gradient(180deg, #550308 0%, #3a0204 100%); }
+
+        .tecla-space {
+            flex: 5;
+            max-width: 300px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: rgba(255,255,255,0.4);
             text-transform: uppercase;
         }
 
-        .btn-finalizar:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 0 var(--yellow-dark), 0 14px 30px rgba(255,208,0,0.35);
+        .tecla-confirmar {
+            flex: 2;
+            max-width: 130px;
+            background: linear-gradient(180deg, var(--yellow) 0%, var(--yellow-dark) 100%);
+            border-color: var(--yellow-dark);
+            border-bottom-color: #a07000;
+            color: var(--dark);
+            font-family: 'Bangers', cursive;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 12px rgba(255,208,0,0.2);
         }
 
-        .btn-finalizar:active {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 var(--yellow-dark), 0 4px 15px rgba(255,208,0,0.2);
+        .tecla-confirmar:active {
+            background: linear-gradient(180deg, var(--yellow-dark) 0%, #b07800 100%);
         }
 
-        .btn-finalizar:disabled {
-            opacity: 0.4;
+        .tecla-confirmar:disabled {
+            opacity: 0.3;
             cursor: not-allowed;
-            transform: none;
         }
 
-        /* ── Modal ── */
+        /* ── Modal Ingredientes ── */
         .modal {
-            display: none;
-            position: fixed;
-            z-index: 300;
-            left: 0; top: 0;
-            width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.92);
-            backdrop-filter: blur(6px);
-            align-items: center;
-            justify-content: center;
+            display: none; position: fixed; z-index: 400;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.92); backdrop-filter: blur(6px);
+            align-items: center; justify-content: center;
         }
-
         .modal.active { display: flex; }
 
         .modal-content {
-            background: var(--card-bg);
-            padding: 28px 24px;
-            border-radius: 22px;
-            width: 90%;
-            max-width: 360px;
+            background: var(--card-bg); padding: 28px 24px; border-radius: 22px;
+            width: 90%; max-width: 360px;
             border: 1px solid rgba(200,0,10,0.4);
-            box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,208,0,0.08);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7);
             animation: modalIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
@@ -429,109 +502,30 @@
             to { transform: scale(1) translateY(0); opacity: 1; }
         }
 
-        .modal-nome {
-            font-family: 'Bangers', cursive;
-            font-size: 1.6rem;
-            letter-spacing: 2px;
-            color: var(--yellow);
-            text-shadow: 2px 2px 0 var(--red-dark);
-            margin-bottom: 4px;
-        }
-
-        .modal-subtitle {
-            color: rgba(255,255,255,0.4);
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 18px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid rgba(255,255,255,0.07);
-        }
+        .modal-nome { font-family: 'Bangers', cursive; font-size: 1.6rem; letter-spacing: 2px; color: var(--yellow); text-shadow: 2px 2px 0 var(--red-dark); margin-bottom: 4px; }
+        .modal-subtitle { color: rgba(255,255,255,0.4); font-size: 0.8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.07); }
 
         .ingrediente-opt {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 14px;
-            background: rgba(255,255,255,0.04);
-            margin-bottom: 8px;
-            border-radius: 10px;
-            border: 1px solid rgba(255,255,255,0.06);
-            transition: 0.15s;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 14px; background: rgba(255,255,255,0.04);
+            margin-bottom: 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.06);
         }
-
-        .ingrediente-opt:has(input:checked) {
-            border-color: rgba(255,208,0,0.2);
-        }
-
-        .ingrediente-opt label {
-            font-weight: 700;
-            font-size: 0.95rem;
-            cursor: pointer;
-            flex: 1;
-        }
-
-        .ingrediente-opt input[type="checkbox"] {
-            accent-color: var(--yellow);
-            width: 20px;
-            height: 20px;
-            cursor: pointer;
-        }
+        .ingrediente-opt:has(input:checked) { border-color: rgba(255,208,0,0.2); }
+        .ingrediente-opt label { font-weight: 700; font-size: 0.95rem; cursor: pointer; flex: 1; }
+        .ingrediente-opt input[type="checkbox"] { accent-color: var(--yellow); width: 20px; height: 20px; cursor: pointer; }
 
         .btn-confirmar-ing {
             background: linear-gradient(135deg, var(--yellow), var(--yellow-dark));
-            color: var(--dark);
-            border: none;
-            padding: 16px;
-            width: 100%;
-            border-radius: 12px;
-            font-family: 'Bangers', cursive;
-            font-size: 1.1rem;
-            letter-spacing: 3px;
-            margin-top: 16px;
-            cursor: pointer;
-            box-shadow: 0 4px 0 var(--yellow-dark), 0 8px 20px rgba(255,208,0,0.2);
-            transition: 0.15s;
+            color: var(--dark); border: none; padding: 16px; width: 100%;
+            border-radius: 12px; font-family: 'Bangers', cursive;
+            font-size: 1.1rem; letter-spacing: 3px; margin-top: 16px; cursor: pointer;
+            box-shadow: 0 4px 0 var(--yellow-dark);
         }
+        .btn-confirmar-ing:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        .btn-confirmar-ing:active {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 var(--yellow-dark);
-        }
-
-        .btn-confirmar-ing:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        /* Scrollbar */
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: var(--red-dark); border-radius: 2px; }
-		
-		
-		@font-face {
-        font-family: 'Bangers';
-        src: url('/static/fonts/Bangers-Regular.ttf') format('truetype');
-        font-weight: 400;
-		}
-		@font-face {
-        font-family: 'Nunito';
-        src: url('/static/fonts/Nunito-Bold.ttf') format('truetype');
-        font-weight: 700;
-		}
-		@font-face {
-		font-family: 'Nunito';
-        src: url('/static/fonts/Nunito-ExtraBold.ttf') format('truetype');
-        font-weight: 800;
-		}
-		@font-face {
-        font-family: 'Nunito';
-        src: url('/static/fonts/Nunito-Black.ttf') format('truetype');
-        font-weight: 900;
-		}	
-		
     </style>
 </head>
 
@@ -544,6 +538,14 @@
             </div>
             <a href="/pedido/" class="btn-cancelar" onclick="return confirm('Cancelar pedido?')">✕ Cancelar</a>
         </header>
+
+        {% if erro == 'nome_vazio' %}
+        <div class="alerta-erro">⚠️ Por favor, informe seu nome antes de continuar.</div>
+        {% elif erro == 'nome_proibido' %}
+        <div class="alerta-erro">🚫 Esse nome não é permitido. Por favor, escolha outro.</div>
+        {% elif erro == 'pedido_vazio' %}
+        <div class="alerta-erro">🛒 Adicione ao menos um item antes de finalizar.</div>
+        {% endif %}
 
         <div class="section-label">🍔 Escolha seu lanche</div>
 
@@ -563,7 +565,7 @@
         <form method="post" action="/pedido/criar" id="formPedido">
             <div class="carrinho-section">
                 <div class="carrinho-header">
-                    <span class="carrinho-header-icon">🛒</span>
+                    <span style="font-size:1.2rem">🛒</span>
                     <span class="carrinho-header-text">Meu Pedido</span>
                 </div>
                 <div id="lista-carrinho" class="lista-carrinho">
@@ -576,7 +578,23 @@
             </div>
 
             <div id="inputs-escondidos"></div>
+            <input type="hidden" name="nome_cliente" id="nome_hidden">
 
+            <!-- Campo Nome -->
+            <div class="nome-section">
+                <div class="pagamento-title">Seu Nome</div>
+                <div class="nome-display-wrap {% if erro in ['nome_vazio','nome_proibido'] %}erro{% endif %}"
+                     id="nome-display-wrap"
+                     onclick="abrirTeclado()">
+                    <span class="nome-icon">👤</span>
+                    <span class="nome-display-texto placeholder" id="nome-display-texto">
+                        Toque aqui para digitar seu nome...
+                    </span>
+                    <span class="nome-counter" id="nome-counter">0/20</span>
+                </div>
+            </div>
+
+            <!-- Pagamento -->
             <div class="pagamento-section">
                 <div class="pagamento-title">Forma de Pagamento</div>
                 <label class="metodo-option">
@@ -597,119 +615,228 @@
         </form>
     </div>
 
+    <!-- ══ TECLADO OVERLAY ══ -->
+    <div class="teclado-overlay" id="teclado-overlay" onclick="fecharTecladoFora(event)">
+        <div class="teclado-box" id="teclado-box">
+
+            <div class="teclado-preview">
+                <span class="teclado-preview-label">Nome</span>
+                <span class="teclado-preview-texto" id="teclado-preview-texto">
+                    <span class="cursor-pisca"></span>
+                </span>
+                <span class="teclado-preview-counter" id="teclado-counter">0/20</span>
+            </div>
+
+            <div class="teclado-linhas">
+                <div class="teclado-linha">
+                    <button type="button" class="tecla" onclick="teclar('Q')">Q</button>
+                    <button type="button" class="tecla" onclick="teclar('W')">W</button>
+                    <button type="button" class="tecla" onclick="teclar('E')">E</button>
+                    <button type="button" class="tecla" onclick="teclar('R')">R</button>
+                    <button type="button" class="tecla" onclick="teclar('T')">T</button>
+                    <button type="button" class="tecla" onclick="teclar('Y')">Y</button>
+                    <button type="button" class="tecla" onclick="teclar('U')">U</button>
+                    <button type="button" class="tecla" onclick="teclar('I')">I</button>
+                    <button type="button" class="tecla" onclick="teclar('O')">O</button>
+                    <button type="button" class="tecla" onclick="teclar('P')">P</button>
+                </div>
+                <div class="teclado-linha">
+                    <button type="button" class="tecla" onclick="teclar('A')">A</button>
+                    <button type="button" class="tecla" onclick="teclar('S')">S</button>
+                    <button type="button" class="tecla" onclick="teclar('D')">D</button>
+                    <button type="button" class="tecla" onclick="teclar('F')">F</button>
+                    <button type="button" class="tecla" onclick="teclar('G')">G</button>
+                    <button type="button" class="tecla" onclick="teclar('H')">H</button>
+                    <button type="button" class="tecla" onclick="teclar('J')">J</button>
+                    <button type="button" class="tecla" onclick="teclar('K')">K</button>
+                    <button type="button" class="tecla" onclick="teclar('L')">L</button>
+                </div>
+                <div class="teclado-linha">
+                    <button type="button" class="tecla" onclick="teclar('Z')">Z</button>
+                    <button type="button" class="tecla" onclick="teclar('X')">X</button>
+                    <button type="button" class="tecla" onclick="teclar('C')">C</button>
+                    <button type="button" class="tecla" onclick="teclar('V')">V</button>
+                    <button type="button" class="tecla" onclick="teclar('B')">B</button>
+                    <button type="button" class="tecla" onclick="teclar('N')">N</button>
+                    <button type="button" class="tecla" onclick="teclar('M')">M</button>
+                    <button type="button" class="tecla tecla-backspace" onclick="teclarBackspace()">⌫</button>
+                </div>
+                <div class="teclado-linha">
+                    <button type="button" class="tecla" onclick="teclar('Ã')">Ã</button>
+                    <button type="button" class="tecla" onclick="teclar('Â')">Â</button>
+                    <button type="button" class="tecla" onclick="teclar('Á')">Á</button>
+                    <button type="button" class="tecla" onclick="teclar('É')">É</button>
+                    <button type="button" class="tecla tecla-space" onclick="teclar(' ')">ESPAÇO</button>
+                    <button type="button" class="tecla" onclick="teclar('Í')">Í</button>
+                    <button type="button" class="tecla" onclick="teclar('Ó')">Ó</button>
+                    <button type="button" class="tecla" onclick="teclar('Ú')">Ú</button>
+                    <button type="button" class="tecla" onclick="teclar('Ç')">Ç</button>
+                </div>
+                <div class="teclado-linha">
+                    <button type="button" class="tecla tecla-confirmar"
+                            id="btn-confirmar-nome"
+                            onclick="confirmarNome()"
+                            disabled>
+                        ✓ CONFIRMAR
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
     <!-- Modal Ingredientes -->
     <div id="modalIngredientes" class="modal">
         <div class="modal-content">
             <div class="modal-nome" id="nomeItemModal"></div>
             <div class="modal-subtitle">Remover ingredientes</div>
             <div id="listaIngredientes"></div>
-            <button type="button" class="btn-confirmar-ing" id="btnConfirmar" onclick="confirmarIngredientes()">ADICIONAR AO PEDIDO</button>
+            <button type="button" class="btn-confirmar-ing" id="btnConfirmar" onclick="confirmarIngredientes()">
+                ADICIONAR AO PEDIDO
+            </button>
         </div>
     </div>
 
     <script>
         let carrinho = [];
         let itemAtual = null;
+        let nomeDigitado = '';
 
+        // ── Teclado ──────────────────────────────
+        function abrirTeclado() {
+            document.getElementById('teclado-overlay').classList.add('ativo');
+            document.getElementById('nome-display-wrap').classList.add('ativo');
+            renderizarPreview();
+        }
+
+        function fecharTeclado() {
+            document.getElementById('teclado-overlay').classList.remove('ativo');
+            document.getElementById('nome-display-wrap').classList.remove('ativo');
+        }
+
+        function fecharTecladoFora(e) {
+            if (e.target === document.getElementById('teclado-overlay')) fecharTeclado();
+        }
+
+        function teclar(char) {
+            if (nomeDigitado.length >= 20) return;
+            nomeDigitado += char;
+            renderizarPreview();
+        }
+
+        function teclarBackspace() {
+            if (!nomeDigitado.length) return;
+            nomeDigitado = nomeDigitado.slice(0, -1);
+            renderizarPreview();
+        }
+
+        function renderizarPreview() {
+            const previewEl = document.getElementById('teclado-preview-texto');
+            const counterEl = document.getElementById('teclado-counter');
+            const btnOk     = document.getElementById('btn-confirmar-nome');
+
+            // texto + cursor
+            previewEl.innerHTML = escapeHtml(nomeDigitado) + '<span class="cursor-pisca"></span>';
+            counterEl.textContent = nomeDigitado.length + '/20';
+            btnOk.disabled = nomeDigitado.trim().length === 0;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        function confirmarNome() {
+            const trimmed = nomeDigitado.trim();
+            if (!trimmed) return;
+
+            document.getElementById('nome-display-texto').textContent = trimmed;
+            document.getElementById('nome-display-texto').classList.remove('placeholder');
+            document.getElementById('nome-counter').textContent = trimmed.length + '/20';
+            document.getElementById('nome_hidden').value = trimmed;
+            document.getElementById('nome-display-wrap').classList.remove('erro');
+
+            fecharTeclado();
+            verificarBotao();
+        }
+
+        function verificarBotao() {
+            const nome = document.getElementById('nome_hidden').value.trim();
+            document.getElementById('btn-finalizar').disabled = carrinho.length === 0 || nome.length === 0;
+        }
+
+        // ── Cardápio ─────────────────────────────
         function cliqueItem(nome, preco, ingredientesStr) {
-            if (ingredientesStr && ingredientesStr.trim() !== "") {
+            if (ingredientesStr && ingredientesStr.trim() !== '') {
                 itemAtual = { nome, preco, ingredientes: ingredientesStr.split(',') };
                 abrirModal();
             } else {
-                adicionarAoPedido(nome, preco, "");
+                adicionarAoPedido(nome, preco, '');
             }
         }
 
         function abrirModal() {
             document.getElementById('nomeItemModal').innerText = itemAtual.nome;
             const lista = document.getElementById('listaIngredientes');
-
             lista.innerHTML = itemAtual.ingredientes.map(ing => `
                 <div class="ingrediente-opt">
                     <label>${ing}</label>
                     <input type="checkbox" checked class="check-ing" value="${ing}">
                 </div>
             `).join('');
-
             document.getElementById('modalIngredientes').classList.add('active');
 
             const checks = document.querySelectorAll('.check-ing');
-            const btn = document.getElementById('btnConfirmar');
-
-            checks.forEach(checkbox => {
-                checkbox.addEventListener('change', () => {
-                    const selecionados = document.querySelectorAll('.check-ing:checked').length;
-                    if (selecionados < 2) {
-                        btn.disabled = true;
-                        btn.innerText = "MÍNIMO 2 INGREDIENTES";
-                    } else {
-                        btn.disabled = false;
-                        btn.innerText = "ADICIONAR AO PEDIDO";
-                    }
-                });
-            });
+            const btn    = document.getElementById('btnConfirmar');
+            checks.forEach(cb => cb.addEventListener('change', () => {
+                const sel = document.querySelectorAll('.check-ing:checked').length;
+                btn.disabled   = sel < 2;
+                btn.innerText  = sel < 2 ? 'MÍNIMO 2 INGREDIENTES' : 'ADICIONAR AO PEDIDO';
+            }));
         }
 
         function confirmarIngredientes() {
             const checks = document.querySelectorAll('.check-ing');
-            let selecionados = [], removidos = [];
-
-            checks.forEach(c => {
-                if (c.checked) selecionados.push(c.value);
-                else removidos.push(c.value);
-            });
-
-            if (selecionados.length < 2) {
-                alert("O lanche não pode ficar vazio! Mantenha pelo menos 2 ingredientes.");
-                return;
-            }
-
-            const obs = removidos.length > 0 ? "SEM: " + removidos.join(', ') : "";
+            let sel = [], rem = [];
+            checks.forEach(c => (c.checked ? sel : rem).push(c.value));
+            if (sel.length < 2) { alert('Mantenha pelo menos 2 ingredientes.'); return; }
+            const obs = rem.length ? 'SEM: ' + rem.join(', ') : '';
             adicionarAoPedido(itemAtual.nome, itemAtual.preco, obs);
             document.getElementById('modalIngredientes').classList.remove('active');
         }
 
         function adicionarAoPedido(nome, preco, obs) {
-            const itemExistente = carrinho.find(i => i.nome === nome && i.obs === obs);
-            if (itemExistente) {
-                itemExistente.quantidade += 1;
-            } else {
-                carrinho.push({ id: Date.now(), nome, preco: parseFloat(preco), obs, quantidade: 1 });
-            }
+            const ex = carrinho.find(i => i.nome === nome && i.obs === obs);
+            if (ex) ex.quantidade += 1;
+            else carrinho.push({ id: Date.now(), nome, preco: parseFloat(preco), obs, quantidade: 1 });
             renderizarCarrinho();
         }
 
         function removerItem(id) {
-            const index = carrinho.findIndex(i => i.id === id);
-            if (index > -1) {
-                if (carrinho[index].quantidade > 1) {
-                    carrinho[index].quantidade -= 1;
-                } else {
-                    carrinho.splice(index, 1);
-                }
+            const idx = carrinho.findIndex(i => i.id === id);
+            if (idx > -1) {
+                if (carrinho[idx].quantidade > 1) carrinho[idx].quantidade -= 1;
+                else carrinho.splice(idx, 1);
             }
             renderizarCarrinho();
         }
 
         function renderizarCarrinho() {
-            const container = document.getElementById('lista-carrinho');
-            const inputsContainer = document.getElementById('inputs-escondidos');
-            const totalDiv = document.getElementById('carrinho-total');
-            const totalValor = document.getElementById('total-valor');
-            const btnFinalizar = document.getElementById('btn-finalizar');
+            const container  = document.getElementById('lista-carrinho');
+            const inputsEl   = document.getElementById('inputs-escondidos');
+            const totalDiv   = document.getElementById('carrinho-total');
+            const totalValEl = document.getElementById('total-valor');
 
             container.innerHTML = '';
-            inputsContainer.innerHTML = '';
+            inputsEl.innerHTML  = '';
 
-            if (carrinho.length === 0) {
+            if (!carrinho.length) {
                 container.innerHTML = '<p class="msg-vazio">Nenhum item selecionado ainda</p>';
                 totalDiv.style.display = 'none';
-                btnFinalizar.disabled = true;
+                verificarBotao();
                 return;
             }
 
             let total = 0;
-
             carrinho.forEach(item => {
                 total += item.preco * item.quantidade;
                 const div = document.createElement('div');
@@ -720,30 +847,27 @@
                         <span class="item-nome-carrinho">${item.nome}</span>
                         ${item.obs ? `<span class="obs-text">${item.obs}</span>` : ''}
                     </div>
-                    <div style="text-align:right; flex-shrink:0;">
+                    <div style="text-align:right;flex-shrink:0;">
                         <div class="item-preco-carrinho">R$ ${(item.preco * item.quantidade).toFixed(2)}</div>
                         <button type="button" class="btn-remover" onclick="removerItem(${item.id})">Remover</button>
-                    </div>
-                `;
+                    </div>`;
                 container.appendChild(div);
 
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = 'item';
-                input.value = `${item.nome}|${item.preco}|${item.obs}|${item.quantidade}`;
-                inputsContainer.appendChild(input);
+                const inp = document.createElement('input');
+                inp.type = 'hidden'; inp.name = 'item';
+                inp.value = `${item.nome}|${item.preco}|${item.obs}|${item.quantidade}`;
+                inputsEl.appendChild(inp);
             });
 
             totalDiv.style.display = 'flex';
-            totalValor.textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
-            btnFinalizar.disabled = false;
+            totalValEl.textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+            verificarBotao();
         }
 
         window.onclick = (e) => {
-            if (e.target == document.getElementById('modalIngredientes')) {
+            if (e.target === document.getElementById('modalIngredientes'))
                 document.getElementById('modalIngredientes').classList.remove('active');
-            }
-        }
+        };
     </script>
 </body>
 </html>
