@@ -357,7 +357,8 @@
 
         <div class="qr-wrapper">
             <div class="qr-container">
-                <img src="/{{ qr }}" alt="QR Code PIX">
+				<img src="{{ url_for('static', filename='imagens/codigo_qr.png') }}" alt="Logo">
+                <!-- <img src="/{{ qr }}" alt="QR Code PIX">  Só descomenta isso se o mercadopago for viavel-->
             </div>
             <div class="qr-scan-hint">📷 Escaneie pelo app do banco</div>
         </div>
