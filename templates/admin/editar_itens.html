@@ -1,34 +1,407 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-br">
 <head>
-    <title>Editar Cardápio (JSON)</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Big Lanches — Editar Cardápio</title>
     <style>
-        body { font-family: sans-serif; padding: 20px; }
-        textarea { 
-            width: 100%; 
-            height: 400px; 
-            font-family: monospace; 
-            font-size: 14px;
-            padding: 10px;
-            background-color: #f4f4f4;
+        @font-face {
+            font-family: 'Bangers';
+            src: url('/static/fonts/Bangers-Regular.ttf') format('truetype');
+            font-weight: 400;
         }
-        .btn { padding: 10px 20px; background: #28a745; color: white; border: none; cursor: pointer; }
-        .error-msg { color: red; font-weight: bold; }
+        @font-face {
+            font-family: 'Nunito';
+            src: url('/static/fonts/Nunito-Bold.ttf') format('truetype');
+            font-weight: 700;
+        }
+        @font-face {
+            font-family: 'Nunito';
+            src: url('/static/fonts/Nunito-ExtraBold.ttf') format('truetype');
+            font-weight: 800;
+        }
+        @font-face {
+            font-family: 'Nunito';
+            src: url('/static/fonts/Nunito-Black.ttf') format('truetype');
+            font-weight: 900;
+        }
+
+        :root {
+            --red: #c8000a;
+            --red-dark: #8c0007;
+            --yellow: #FFD000;
+            --yellow-dark: #e6a800;
+            --dark: #0e0001;
+            --card-bg: #1a0102;
+            --green: #00c851;
+            --green-dark: #009940;
+            --danger: #ff4d4d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', 'Arial Black', sans-serif;
+            background: var(--dark);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(ellipse at 10% 20%, rgba(200,0,10,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(255,208,0,0.06) 0%, transparent 50%);
+        }
+
+        .top-stripe {
+            height: 6px;
+            background: linear-gradient(90deg, var(--red-dark), var(--yellow), var(--red), var(--yellow), var(--red-dark));
+            background-size: 300% 100%;
+            animation: stripeMove 4s linear infinite;
+        }
+
+        @keyframes stripeMove {
+            0%   { background-position: 0% 0%; }
+            100% { background-position: 300% 0%; }
+        }
+
+        /* ── Header ── */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 40px;
+            border-bottom: 1px solid rgba(200,0,10,0.25);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .brand-name {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(1.4rem, 3vw, 2rem);
+            letter-spacing: 4px;
+            color: var(--yellow);
+            text-shadow: 2px 2px 0 var(--red-dark);
+            line-height: 1;
+        }
+
+        .brand-sub {
+            font-size: 0.6rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.25);
+            margin-top: 2px;
+        }
+
+        .header-title {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(1.2rem, 3vw, 1.7rem);
+            letter-spacing: 4px;
+            color: white;
+            text-shadow: 2px 2px 0 var(--red);
+        }
+
+        .btn-voltar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: 0.18s;
+        }
+
+        .btn-voltar:hover {
+            background: rgba(255,255,255,0.09);
+            color: white;
+        }
+
+        /* ── Main ── */
+        .main {
+            flex: 1;
+            padding: 32px 40px 40px;
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ── Aviso ── */
+        .aviso {
+            background: rgba(255,208,0,0.06);
+            border: 1px solid rgba(255,208,0,0.2);
+            border-left: 4px solid var(--yellow);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.55);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .aviso-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+        .aviso code {
+            background: rgba(255,208,0,0.1);
+            color: var(--yellow);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+        }
+
+        /* ── Editor ── */
+        .editor-wrap {
+            background: var(--card-bg);
+            border: 1px solid rgba(200,0,10,0.2);
+            border-radius: 18px;
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-toolbar {
+            background: linear-gradient(135deg, #200304, #2e0405);
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(200,0,10,0.25);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .editor-filename {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--yellow);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .editor-filename::before {
+            content: '';
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: var(--yellow);
+            box-shadow: 0 0 8px rgba(255,208,0,0.5);
+        }
+
+        .editor-hint {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.2);
+        }
+
+        textarea {
+            width: 100%;
+            flex: 1;
+            min-height: 420px;
+            padding: 20px;
+            font-family: 'Courier New', 'Consolas', monospace;
+            font-size: 0.92rem;
+            line-height: 1.7;
+            background: #110001;
+            color: #e8e8e8;
+            border: none;
+            outline: none;
+            resize: vertical;
+            tab-size: 2;
+        }
+
+        textarea::selection {
+            background: rgba(255,208,0,0.25);
+        }
+
+        /* ── Ações ── */
+        .acoes {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-salvar {
+            background: linear-gradient(135deg, var(--green), var(--green-dark));
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-family: 'Bangers', cursive;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--green-dark), 0 8px 20px rgba(0,200,81,0.2);
+            transition: all 0.12s ease;
+        }
+
+        .btn-salvar:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 var(--green-dark), 0 12px 25px rgba(0,200,81,0.3);
+        }
+
+        .btn-salvar:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--green-dark);
+        }
+
+        .btn-formatar {
+            background: rgba(255,208,0,0.08);
+            border: 1px solid rgba(255,208,0,0.25);
+            color: var(--yellow);
+            padding: 12px 20px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .btn-formatar:hover {
+            background: rgba(255,208,0,0.14);
+        }
+
+        /* ── Alertas ── */
+        .alerta {
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s cubic-bezier(0.34,1.2,0.64,1);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-8px); opacity: 0; }
+            to   { transform: translateY(0); opacity: 1; }
+        }
+
+        .alerta-sucesso {
+            background: rgba(0,200,81,0.08);
+            border: 1px solid rgba(0,200,81,0.25);
+            border-left: 4px solid var(--green);
+            color: #5fffaa;
+        }
+
+        .alerta-erro {
+            background: rgba(255,77,77,0.08);
+            border: 1px solid rgba(255,77,77,0.25);
+            border-left: 4px solid var(--danger);
+            color: #ff8080;
+        }
+
+        .bottom-stripe {
+            height: 6px;
+            background: linear-gradient(90deg, var(--red-dark), var(--yellow), var(--red), var(--yellow), var(--red-dark));
+            background-size: 300% 100%;
+            animation: stripeMove 4s linear infinite reverse;
+        }
     </style>
 </head>
 <body>
-    <h1>Editar itens.json</h1>
-    <p>Cuidado: Formate corretamente o JSON (aspas duplas, colchetes e chaves).</p>
 
-    <form action="/admin/itens/salvar" method="POST">
-        <textarea name="conteudo">{{ conteudo }}</textarea>
-        <br><br>
-        <button type="submit" class="btn">Salvar Alterações</button>
-        <a href="/admin">Voltar</a>
-    </form>
+    <div class="top-stripe"></div>
 
-    {% if request.args.get('sucesso') %}
-        <p style="color: green;">✅ Arquivo salvo com sucesso!</p>
-    {% endif %}
+    <header>
+        <div>
+            <div class="brand-name">Big Big Lanches</div>
+            <div class="brand-sub">Administração</div>
+        </div>
+        <div class="header-title">⚙️ Editar Cardápio</div>
+        <a href="/admin" class="btn-voltar">← Voltar</a>
+    </header>
+
+    <div class="main">
+
+        {% if request.args.get('sucesso') %}
+        <div class="alerta alerta-sucesso">✅ Cardápio salvo com sucesso!</div>
+        {% endif %}
+
+        {% if erro %}
+        <div class="alerta alerta-erro">⚠️ {{ erro }}</div>
+        {% endif %}
+
+        <div class="aviso">
+            <span class="aviso-icon">💡</span>
+            <span>
+                Edite o arquivo <code>itens.json</code> abaixo.
+                Use aspas duplas, colchetes e chaves corretamente.
+                O botão <strong>Formatar</strong> organiza o JSON automaticamente.
+            </span>
+        </div>
+
+        <form action="/admin/itens/salvar" method="POST" id="formEditor" style="display:contents;">
+            <div class="editor-wrap">
+                <div class="editor-toolbar">
+                    <span class="editor-filename">itens.json</span>
+                    <span class="editor-hint">JSON — UTF-8</span>
+                </div>
+                <textarea name="conteudo" id="editor" spellcheck="false" autocorrect="off" autocomplete="off">{{ conteudo }}</textarea>
+            </div>
+
+            <div class="acoes">
+                <button type="submit" class="btn-salvar">💾 SALVAR</button>
+                <button type="button" class="btn-formatar" onclick="formatarJSON()">✦ Formatar JSON</button>
+            </div>
+        </form>
+
+    </div>
+
+    <div class="bottom-stripe"></div>
+
+    <script>
+        function formatarJSON() {
+            const el = document.getElementById('editor');
+            try {
+                const parsed = JSON.parse(el.value);
+                el.value = JSON.stringify(parsed, null, 2);
+            } catch (e) {
+                alert('JSON inválido: ' + e.message + '\n\nRevise o conteúdo antes de formatar.');
+            }
+        }
+
+        // Valida JSON antes de enviar
+        document.getElementById('formEditor').addEventListener('submit', function(e) {
+            const el = document.getElementById('editor');
+            try {
+                JSON.parse(el.value);
+            } catch (err) {
+                e.preventDefault();
+                alert('JSON inválido — corrija antes de salvar:\n\n' + err.message);
+            }
+        });
+
+        // Tab no textarea insere 2 espaços em vez de mudar foco
+        document.getElementById('editor').addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end   = this.selectionEnd;
+                this.value  = this.value.substring(0, start) + '  ' + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 2;
+            }
+        });
+    </script>
 </body>
 </html>
