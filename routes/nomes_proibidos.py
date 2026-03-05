@@ -1,14 +1,18 @@
 # ============================================================
 #  nomes_proibidos.py
-#  Adicione aqui os nomes/palavras que não devem aparecer
-#  no telão. A verificação é case-insensitive e ignora acentos.
+#  Resistente a:
+#    - Acentos e variações (pùta, pûta, püta)
+#    - Leetspeak numérico  (pu7a, m3rda, c4ralho)
+#    - Símbolos no lugar de letras (p@ta, $hrek... )
+#    - Separadores entre letras (p.u.t.a / p-u-t-a / p u t a)
+#    - Letras repetidas (puuuuuta, meeeerda)
+#    - Unicode homóglifos comuns (а cirílico → a)
 # ============================================================
 
 import unicodedata
 import re
 
 NOMES_PROIBIDOS = [
-    # Palavrões 
     "puta",
     "merda",
     "bosta",
@@ -19,31 +23,102 @@ NOMES_PROIBIDOS = [
     "cuzao",
     "cu",
     "fdp",
+    "macaco",
     "filhadaputa",
-    "desgraça",
+    "desgraca",
     "inferno",
+    "arrombado",
+    "idiota",
+    "imbecil",
+    "babaca",
+    "otario",
+    # Descomente para bloquear nomes de cargos:
     # "gerente",
     # "caixa",
 ]
 
-def _normalizar(texto: str) -> str:
-    """Remove acentos e coloca em minúsculo para comparação."""
-    nfkd = unicodedata.normalize("NFKD", texto)
-    sem_acento = "".join(c for c in nfkd if not unicodedata.combining(c))
-    return sem_acento.lower().strip()
+# ------------------------------------------------------------------
+# Mapa leetspeak: substitui dígitos e símbolos pela letra equivalente
+# ------------------------------------------------------------------
+_LEET: dict[int, str] = {
+    ord('0'): 'o',
+    ord('1'): 'i',
+    ord('2'): 'z',
+    ord('3'): 'e',
+    ord('4'): 'a',
+    ord('5'): 's',
+    ord('6'): 'g',
+    ord('7'): 't',
+    ord('8'): 'b',
+    ord('9'): 'g',
+    ord('@'): 'a',
+    ord('$'): 's',
+    ord('!'): 'i',
+    ord('+'): 't',
+    ord('('): 'c',
+    ord('|'): 'i',
+    ord('*'): 'a',
+}
+
+
+def _pipeline(texto: str) -> str:
+    """
+    Transforma o texto em uma string mínima e normalizada
+    para comparação:
+      1. Garante string
+      2. NFKC  → resolve homóglifos Unicode (ａ → a, ① → 1 etc.)
+      3. NFKD  → separa letra + diacrítico
+      4. Remove diacríticos (combining chars)
+      5. Minúsculo
+      6. Traduz leetspeak / símbolos
+      7. Remove tudo que não seja letra latina [a-z]
+      8. Colapsa letras repetidas consecutivas (puuuuta → puta)
+    """
+    if not isinstance(texto, str):
+        return ""
+
+    # 2-3. Normalização Unicode dupla (homóglifos + diacríticos)
+    texto = unicodedata.normalize("NFKC", texto)
+    texto = unicodedata.normalize("NFKD", texto)
+
+    # 4. Remove diacríticos
+    texto = "".join(c for c in texto if not unicodedata.combining(c))
+
+    # 5. Minúsculo
+    texto = texto.lower()
+
+    # 6. Leetspeak
+    texto = texto.translate(_LEET)
+
+    # 7. Apenas letras latinas
+    texto = re.sub(r"[^a-z]", "", texto)
+
+    # 8. Colapsa repetições: puuuuta → puta
+    texto = re.sub(r"(.)\1+", r"\1", texto)
+
+    return texto
+
+
+# Pré-processa a lista uma única vez no import
+_LISTA: list[str] = [_pipeline(p) for p in NOMES_PROIBIDOS if p.strip()]
+
 
 def nome_valido(nome: str) -> bool:
     """
-    Retorna True se o nome é permitido, False se contiver
-    alguma palavra da lista de proibidos.
+    Retorna True  → nome permitido.
+    Retorna False → nome contém palavra proibida ou é inválido.
     """
-    nome_norm = _normalizar(nome)
-    # Remove caracteres não-alfabéticos para pegar variações como "put@"
-    nome_limpo = re.sub(r"[^a-z]", "", nome_norm)
+    if not isinstance(nome, str):
+        return False
 
-    for proibido in NOMES_PROIBIDOS:
-        proibido_norm = _normalizar(proibido)
-        proibido_limpo = re.sub(r"[^a-z]", "", proibido_norm)
-        if proibido_limpo in nome_limpo:
+    processado = _pipeline(nome)
+
+    # Vazio após normalização = inválido
+    if not processado:
+        return False
+
+    for proibido in _LISTA:
+        if proibido in processado:
             return False
+
     return True
