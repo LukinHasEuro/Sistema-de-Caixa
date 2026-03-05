@@ -7,17 +7,18 @@
 #    - Separadores entre letras (p.u.t.a / p-u-t-a / p u t a)
 #    - Letras repetidas (puuuuuta, meeeerda)
 #    - Unicode homóglifos comuns (а cirílico → a)
-#    - Palavras incompletas/truncadas (hitl, hitle, nazist...)
-#      → via raízes com regex \b<raiz>\w*
+#    - Palavras truncadas (hitl, hitle...) via raízes regex
+#
+#  ATENÇÃO: palavras como "kkk" e "nazi" ficam em
+#  NOMES_PROIBIDOS_SEM_COLAPSO porque o colapso de repetições
+#  transformaria "kkk" → "k", bloqueando qualquer nome com K.
 # ============================================================
 
 import unicodedata
 import re
 
 # ------------------------------------------------------------------
-# LISTA EXATA
-# Bloqueadas se a string normalizada CONTIVER essa substring.
-# Use para prefixos curtos já inequívocos (ex: "fod", "put").
+# LISTA EXATA (com colapso de repetições)
 # ------------------------------------------------------------------
 NOMES_PROIBIDOS_EXATOS: list[str] = [
     # pornografia / sexual
@@ -60,27 +61,29 @@ NOMES_PROIBIDOS_EXATOS: list[str] = [
 ]
 
 # ------------------------------------------------------------------
-# RAÍZES COM REGEX
-# Bloqueadas se o texto normalizado contiver  <raiz>\w*
-# (ou seja: a raiz seguida de zero ou mais letras).
-# Use para nomes próprios ofensivos onde truncamentos são comuns.
+# LISTA SEM COLAPSO DE REPETIÇÕES
+# Para palavras cujas letras repetidas são parte da identidade.
+# "kkk" com colapso → "k" → bloquearia "Lukinhas", "Karine", etc.
+# ------------------------------------------------------------------
+NOMES_PROIBIDOS_SEM_COLAPSO: list[str] = [
+    "kkk",
+    "nazi",
+]
+
+# ------------------------------------------------------------------
+# RAÍZES COM REGEX  →  raiz[a-z]*
+# Para nomes próprios ofensivos com truncamentos comuns.
 # ------------------------------------------------------------------
 RAIZES_PROIBIDAS: list[str] = [
-    # nazismo / extremismo — inclui truncamentos (hitl, hitle, hitler...)
-    "hitl",     # cobre: hitl, hitle, hitler, hitleriano, etc.
-    "nazist",   # → nazist, nazista, naziste...
-    "nazi",     # → nazi, naz (cuidado: amplo, avaliar)
-    "fascist",  # → fascist, fascismo...
+    "hitl",      # hitl, hitle, hitler, hitleriano, h1tl3r...
+    "nazist",    # nazist, nazista, naziste...
+    "fascist",   # fascist, fascismo, fascista...
     "fascism",
-    "kkk",
     "kuklux",
-    # racismo
-    "macac",    # → macaco, macacada...
-    "escrav",   # → escravo, escravid...
-    # terrorismo
-    "terroris", # → terrorista, terrorismo...
+    "macac",     # macaco, macacada...
+    "escrav",    # escravo, escravidao...
+    "terroris",  # terrorista, terrorismo...
     "jihadis",
-    # abuso
     "pedofil",
     "pedofi",
 ]
@@ -89,66 +92,52 @@ RAIZES_PROIBIDAS: list[str] = [
 # Mapa leetspeak
 # ------------------------------------------------------------------
 _LEET: dict[int, str] = {
-    ord('0'): 'o',
-    ord('1'): 'i',
-    ord('2'): 'z',
-    ord('3'): 'e',
-    ord('4'): 'a',
-    ord('5'): 's',
-    ord('6'): 'g',
-    ord('7'): 't',
-    ord('8'): 'b',
-    ord('9'): 'g',
-    ord('@'): 'a',
-    ord('$'): 's',
-    ord('!'): 'i',
-    ord('+'): 't',
-    ord('('): 'c',
-    ord('|'): 'i',
+    ord('0'): 'o', ord('1'): 'i', ord('2'): 'z', ord('3'): 'e',
+    ord('4'): 'a', ord('5'): 's', ord('6'): 'g', ord('7'): 't',
+    ord('8'): 'b', ord('9'): 'g', ord('@'): 'a', ord('$'): 's',
+    ord('!'): 'i', ord('+'): 't', ord('('): 'c', ord('|'): 'i',
     ord('*'): 'a',
 }
 
+# ------------------------------------------------------------------
+# Pipelines
+# ------------------------------------------------------------------
 
-def _pipeline(texto: str) -> str:
-    """
-    Normalização completa para comparação:
-      1. Garante string
-      2. NFKC  → resolve homóglifos Unicode
-      3. NFKD  → separa letra + diacrítico
-      4. Remove diacríticos
-      5. Minúsculo
-      6. Traduz leetspeak / símbolos
-      7. Remove tudo que não seja letra latina [a-z]
-      8. Colapsa letras repetidas (puuuuta → puta)
-    """
+def _base(texto: str) -> str:
+    """Passos comuns: unicode, minúsculo, leet, só letras."""
     if not isinstance(texto, str):
         return ""
-
     texto = unicodedata.normalize("NFKC", texto)
     texto = unicodedata.normalize("NFKD", texto)
     texto = "".join(c for c in texto if not unicodedata.combining(c))
     texto = texto.lower()
     texto = texto.translate(_LEET)
     texto = re.sub(r"[^a-z]", "", texto)
-    texto = re.sub(r"(.)\1+", r"\1", texto)
     return texto
 
+def _pipeline(texto: str) -> str:
+    """Normalização completa COM colapso de repetições."""
+    return re.sub(r"(.)\1+", r"\1", _base(texto))
+
+def _pipeline_sem_colapso(texto: str) -> str:
+    """Normalização SEM colapso — para palavras como 'kkk'."""
+    return _base(texto)
 
 # ------------------------------------------------------------------
-# Pré-compila tudo uma única vez no import
+# Pré-compilação no import
 # ------------------------------------------------------------------
-
-# Exatos: normalizados como substrings
 _EXATOS: list[str] = [
     _pipeline(p) for p in NOMES_PROIBIDOS_EXATOS if p.strip()
 ]
 
-# Raízes: compiladas como padrões regex  <raiz>[a-z]*
+_EXATOS_SEM_COLAPSO: list[str] = [
+    _pipeline_sem_colapso(p) for p in NOMES_PROIBIDOS_SEM_COLAPSO if p.strip()
+]
+
 _RAIZES_RE: list[re.Pattern] = [
     re.compile(_pipeline(r) + r"[a-z]*")
     for r in RAIZES_PROIBIDAS if r.strip()
 ]
-
 
 # ------------------------------------------------------------------
 # API pública
@@ -162,17 +151,23 @@ def nome_valido(nome: str) -> bool:
     if not isinstance(nome, str):
         return False
 
-    processado = _pipeline(nome)
+    processado       = _pipeline(nome)
+    processado_bruto = _pipeline_sem_colapso(nome)
 
     if not processado:
         return False
 
-    # 1. Verifica substrings exatas
+    # 1. Substrings exatas (com colapso)
     for proibido in _EXATOS:
         if proibido in processado:
             return False
 
-    # 2. Verifica raízes com regex (truncamentos / variações)
+    # 2. Substrings exatas SEM colapso (kkk, nazi)
+    for proibido in _EXATOS_SEM_COLAPSO:
+        if proibido in processado_bruto:
+            return False
+
+    # 3. Raízes regex (truncamentos / variações)
     for padrao in _RAIZES_RE:
         if padrao.search(processado):
             return False
