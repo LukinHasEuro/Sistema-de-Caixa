@@ -56,8 +56,7 @@ def imprimir_codigo(codigo, itens_pedido, nome_cliente=""):
     via_cliente += "==========================\n\n"
     via_cliente += f"    SENHA:    {codigo}    \n"
     if nome_cliente:
-        nome_fmt = nome_cliente.upper()[:22].center(26)
-        via_cliente += f" Nome: {nome_fmt}  \n"
+        via_cliente += f" Nome: {nome_cliente.upper()[:24]}\n"
     via_cliente += "\n"
     via_cliente += "--------------------------\n"
     via_cliente += f" Hora: {hora_atual}\n"
@@ -69,25 +68,24 @@ def imprimir_codigo(codigo, itens_pedido, nome_cliente=""):
     via_cozinha += "==========================\n\n"
     via_cozinha += f"    PEDIDO:   {codigo}    \n"
     if nome_cliente:
-        nome_fmt = nome_cliente.upper()[:22].center(26)
-        via_cozinha += f"  Cliente: {nome_cliente.upper()}\n"
+        via_cozinha += f"  Cliente: {nome_cliente.upper()[:20]}\n"
     via_cozinha += "\n"
     via_cozinha += "DETALHES DO PEDIDO:\n"
     via_cozinha += "--------------------------\n"
 
     for item in itens_pedido:
         try:
-            nome     = item['nome']
-            obs      = item['observacao']
+            nome      = item['nome']
+            obs       = item['observacao']
             quantidade = item['quantidade']
         except (KeyError, TypeError, IndexError):
             try:
-                nome     = item[0]
-                obs      = item[1]
+                nome      = item[0]
+                obs       = item[1]
                 quantidade = item[2] if len(item) > 2 else 1
             except Exception:
-                nome     = "Item Desconhecido"
-                obs      = ""
+                nome      = "Item Desconhecido"
+                obs       = ""
                 quantidade = 1
 
         via_cozinha += f"{quantidade}x {nome}\n"
