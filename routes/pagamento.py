@@ -10,20 +10,16 @@ pagamento_bp = Blueprint("pagamento", __name__, url_prefix="/pagamento")
 
 @pagamento_bp.route("/pix/<int:pedido_id>")
 def pix(pedido_id):
-    # 1. Conecta ao banco para buscar o valor real do pedido
     conn = get_connection()
     pedido = conn.execute("SELECT total FROM pedidos WHERE id = ?", (pedido_id,)).fetchone()
     conn.close()
 
-    # 2. Verifica se o pedido existe e pega o valor
     valor_total = pedido[0] if pedido else 0
-
-    # 3. Gera o QR Code
     qr = gerar_qr(f"PIX_FAKE_PEDIDO_{pedido_id}", pedido_id)
 
-    return render_template("pagamento/pix.html", 
-                           pedido_id=pedido_id, 
-                           qr=qr, 
+    return render_template("pagamento/pix.html",
+                           pedido_id=pedido_id,
+                           qr=qr,
                            valor=valor_total)
 
 @pagamento_bp.route("/dinheiro/<int:pedido_id>")
@@ -38,54 +34,50 @@ def dinheiro(pedido_id):
 def confirmar(pedido_id):
     conn = get_connection()
     cur = conn.cursor()
-    
-    cur.execute("SELECT codigo, status FROM pedidos WHERE id = ?", (pedido_id,))
+
+    cur.execute("SELECT codigo, status, nome_cliente FROM pedidos WHERE id = ?", (pedido_id,))
     pedido = cur.fetchone()
 
     if not pedido:
         conn.close()
         return "Pedido não encontrado", 404
 
-    codigo_row = pedido['codigo'] if isinstance(pedido, dict) or hasattr(pedido, 'keys') else pedido[0]
+    codigo_row    = pedido['codigo']
+    nome_cliente  = pedido['nome_cliente'] or ''
 
-    # Busca itens COM QUANTIDADE para impressão e tela
+    cur.execute("SELECT nome, observacao, quantidade FROM itens_pedido WHERE pedido_id = ?", (pedido_id,))
+    itens_para_cozinha = cur.fetchall()
+
     if not codigo_row or codigo_row == '---':
         codigo = gerar_codigo()
-        cur.execute("UPDATE pedidos SET status = 'em_preparo', codigo = ? WHERE id = ?", (codigo, pedido_id))
-        
-        # SQL atualizado para pegar quantidade também
-        cur.execute("SELECT nome, observacao, quantidade FROM itens_pedido WHERE pedido_id = ?", (pedido_id,))
-        itens_para_cozinha = cur.fetchall()
-        
+        cur.execute(
+            "UPDATE pedidos SET status = 'em_preparo', codigo = ? WHERE id = ?",
+            (codigo, pedido_id)
+        )
         conn.commit()
-        
+
         try:
-            imprimir_codigo(codigo, itens_para_cozinha) 
+            imprimir_codigo(codigo, itens_para_cozinha, nome_cliente)
         except Exception as e:
             print(f"Erro ao imprimir: {e}")
-            
+
         salvar_backup_excel()
     else:
         codigo = codigo_row
-        cur.execute("SELECT nome, observacao, quantidade FROM itens_pedido WHERE pedido_id = ?", (pedido_id,))
-        itens_para_cozinha = cur.fetchall()
-    
+
     conn.close()
 
-    # Monta a lista visual para o cliente no tablet
+    # Monta lista visual para o cliente
     lista_html = ""
     for item in itens_para_cozinha:
-        if isinstance(item, dict) or hasattr(item, 'keys'):
-            nome, obs, qtd = item['nome'], item['observacao'], item['quantidade']
-        else:
-            nome, obs, qtd = item[0], item[1], item[2]
-        
-        # Exibe "2x Hamburguer" na tela de confirmação
+        nome = item['nome']
+        obs  = item['observacao']
+        qtd  = item['quantidade']
+
         lista_html += f"<li style='margin-bottom:10px;'>{qtd}x <strong>{nome}</strong>"
         if obs and obs.strip():
             lista_html += f" <br><span style='color:#ff4444; font-size:0.9rem;'>({obs})</span>"
         lista_html += "</li>"
-
 
     return f"""
     <!DOCTYPE html>
