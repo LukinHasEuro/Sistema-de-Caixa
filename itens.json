@@ -1,49 +1,53 @@
 [
     {
         "id": 1,
-        "nome": "X-Burguer",
-        "preco": 10.0,
+        "nome": "Big Classic",
+        "preco": 17.0,
         "ingredientes": [
-            "Pão",
-            "Carne",
-            "Queijo"
+            { "nome": "Pão de Smash", "preco": 3.0 },
+            { "nome": "Hambúrguer Grelhado", "preco": 7.0 },
+            { "nome": "Queijo Derretido", "preco": 3.0 },
+            { "nome": "Alface", "preco": 1.0 },
+            { "nome": "Tomate", "preco": 1.0 },
+            { "nome": "Molho Especial", "preco": 2.0 }
         ]
     },
     {
         "id": 2,
-        "nome": "X-Salada",
-        "preco": 12.0,
+        "nome": "Big Smoky BBQ",
+        "preco": 17.0,
         "ingredientes": [
-            "Pão",
-            "Carne",
-            "Queijo",
-            "Alface",
-            "Tomate",
-            "Maionese"
+            { "nome": "Pão de Smash", "preco": 3.0 },
+            { "nome": "Hambúrguer Grelhado", "preco": 7.0 },
+            { "nome": "Queijo Derretido", "preco": 3.0 },
+            { "nome": "Molho Barbecue", "preco": 2.0 },
+            { "nome": "Cebola Caramelizada", "preco": 2.0 }
         ]
     },
     {
         "id": 3,
-        "nome": "Hamburguer de Siri",
-        "preco": 20.0,
+        "nome": "Big Artisan Royale",
+        "preco": 18.0,
         "ingredientes": [
-            "Pão de Algas",
-            "Hambúrguer de Siri",
-            "Queijo",
-            "Picles",
-            "Molho Especial"
+            { "nome": "Pão de Smash", "preco": 3.0 },
+            { "nome": "Blend de Carne Artesanal", "preco": 8.0 },
+            { "nome": "Queijo Derretido", "preco": 3.0 },
+            { "nome": "Alface", "preco": 1.0 },
+            { "nome": "Tomate", "preco": 1.0 },
+            { "nome": "Maionese da Casa", "preco": 2.0 }
         ]
     },
     {
         "id": 4,
-        "nome": "Refrigerante",
-        "preco": 5.0,
-        "ingredientes": []
-    },
-    {
-        "id": 4,
-        "nome": "Água sem gás",
-        "preco": 3.0,
-        "ingredientes": []
+        "nome": "Big Morning Smash",
+        "preco": 18.0,
+        "ingredientes": [
+            { "nome": "Pão de Smash", "preco": 3.0 },
+            { "nome": "Blend de Carne Artesanal", "preco": 8.0 },
+            { "nome": "Ovo na Chapa", "preco": 2.0 },
+            { "nome": "Queijo Derretido", "preco": 3.0 },
+            { "nome": "Alface", "preco": 1.0 },
+            { "nome": "Tomate", "preco": 1.0 }
+        ]
     }
 ]
