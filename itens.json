@@ -1,53 +1,42 @@
 [
     {
         "id": 1,
-        "nome": "Big Classic",
-        "preco": 17.0,
+        "nome": "Big Big Clássico",
+        "preco": 15.99,
         "ingredientes": [
-            { "nome": "Pão de Smash", "preco": 3.0 },
-            { "nome": "Hambúrguer Grelhado", "preco": 7.0 },
-            { "nome": "Queijo Derretido", "preco": 3.0 },
-            { "nome": "Alface", "preco": 1.0 },
-            { "nome": "Tomate", "preco": 1.0 },
-            { "nome": "Molho Especial", "preco": 2.0 }
+            { "nome": "Pão de Hambúrguer", "preco": 2.50 },
+            { "nome": "Hambúrguer Comum", "preco": 6.00 },
+            { "nome": "Queijo", "preco": 2.49 },
+            { "nome": "Alface", "preco": 1.00 },
+            { "nome": "Tomate", "preco": 1.00 },
+            { "nome": "Molho Especial", "preco": 3.00 }
         ]
     },
     {
         "id": 2,
-        "nome": "Big Smoky BBQ",
-        "preco": 17.0,
+        "nome": "Big Big Artesanal",
+        "preco": 17.99,
         "ingredientes": [
-            { "nome": "Pão de Smash", "preco": 3.0 },
-            { "nome": "Hambúrguer Grelhado", "preco": 7.0 },
-            { "nome": "Queijo Derretido", "preco": 3.0 },
-            { "nome": "Molho Barbecue", "preco": 2.0 },
-            { "nome": "Cebola Caramelizada", "preco": 2.0 }
+            { "nome": "Pão de Smash", "preco": 3.00 },
+            { "nome": "Hambúrguer Artesanal", "preco": 7.49 },
+            { "nome": "Queijo", "preco": 2.50 },
+            { "nome": "Alface", "preco": 1.00 },
+            { "nome": "Molho Barbecue", "preco": 1.50 },
+            { "nome": "Tomate", "preco": 1.00 },
+            { "nome": "Maionese", "preco": 1.50 }
         ]
     },
     {
         "id": 3,
-        "nome": "Big Artisan Royale",
-        "preco": 18.0,
+        "nome": "Big Big Franguito",
+        "preco": 14.99,
         "ingredientes": [
-            { "nome": "Pão de Smash", "preco": 3.0 },
-            { "nome": "Blend de Carne Artesanal", "preco": 8.0 },
-            { "nome": "Queijo Derretido", "preco": 3.0 },
-            { "nome": "Alface", "preco": 1.0 },
-            { "nome": "Tomate", "preco": 1.0 },
-            { "nome": "Maionese da Casa", "preco": 2.0 }
-        ]
-    },
-    {
-        "id": 4,
-        "nome": "Big Morning Smash",
-        "preco": 18.0,
-        "ingredientes": [
-            { "nome": "Pão de Smash", "preco": 3.0 },
-            { "nome": "Blend de Carne Artesanal", "preco": 8.0 },
-            { "nome": "Ovo na Chapa", "preco": 2.0 },
-            { "nome": "Queijo Derretido", "preco": 3.0 },
-            { "nome": "Alface", "preco": 1.0 },
-            { "nome": "Tomate", "preco": 1.0 }
+            { "nome": "Pão de Smash", "preco": 2.50 },
+            { "nome": "Steak de Frango", "preco": 6.99 },
+            { "nome": "Molho Especial", "preco": 2.00 },
+            { "nome": "Queijo Derretido", "preco": 2.00 },
+            { "nome": "Alface", "preco": 0.75 },
+            { "nome": "Tomate", "preco": 0.75 }
         ]
     }
 ]
