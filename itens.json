@@ -21,7 +21,7 @@
             { "nome": "Hambúrguer Artesanal", "preco": 7.49 },
             { "nome": "Queijo", "preco": 2.50 },
             { "nome": "Alface", "preco": 1.00 },
-            { "nome": "Molho Barbecue", "preco": 1.50 },
+            { "nome": "Molho Especial", "preco": 1.50 },
             { "nome": "Tomate", "preco": 1.00 },
             { "nome": "Maionese", "preco": 1.50 }
         ]
