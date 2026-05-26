@@ -30,6 +30,14 @@ def dinheiro(pedido_id):
     valor = pedido[0] if pedido else 0
     return render_template("pagamento/dinheiro.html", pedido_id=pedido_id, valor=valor)
 
+@pagamento_bp.route("/cartao/<int:pedido_id>")
+def cartao(pedido_id):
+    conn = get_connection()
+    pedido = conn.execute("SELECT total FROM pedidos WHERE id = ?", (pedido_id,)).fetchone()
+    conn.close()
+    valor = pedido[0] if pedido else 0
+    return render_template("pagamento/cartao.html", pedido_id=pedido_id, valor=valor)
+
 @pagamento_bp.route("/confirmar/<int:pedido_id>")
 def confirmar(pedido_id):
     conn = get_connection()
@@ -45,7 +53,7 @@ def confirmar(pedido_id):
     codigo_row    = pedido['codigo']
     nome_cliente  = pedido['nome_cliente'] or ''
 
-    cur.execute("SELECT nome, observacao, quantidade FROM itens_pedido WHERE pedido_id = ?", (pedido_id,))
+    cur.execute("SELECT nome, observacao, quantidade, preco FROM itens_pedido WHERE pedido_id = ?", (pedido_id,))
     itens_para_cozinha = cur.fetchall()
 
     if not codigo_row or codigo_row == '---':
