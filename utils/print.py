@@ -103,10 +103,11 @@ def imprimir_codigo(codigo, itens_pedido, nome_cliente=""):
     via_cozinha += f" Hora: {hora_atual}\n"
     via_cozinha += "==========================\n\n\n\n"
 
-    if MODO_TESTE:
+#    if MODO_TESTE:
         salvar_em_pdf(via_cliente, "CLIENTE", codigo)
         salvar_em_pdf(via_cozinha, "COZINHA", codigo)
-    else:
+        time.sleep(2)
+ #   else:
         enviar_para_spooler(via_cliente)
         time.sleep(0.5)
         enviar_para_spooler(via_cozinha)
