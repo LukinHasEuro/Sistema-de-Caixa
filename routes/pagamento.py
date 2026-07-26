@@ -403,6 +403,11 @@ def confirmar(pedido_id):
             document.addEventListener('touchmove', function(e) {{ e.preventDefault(); }}, {{ passive: false }});
             document.addEventListener('contextmenu', e => e.preventDefault());
 
+            // Libera a chave de idempotência agora que este pedido já foi
+            // criado e confirmado — o próximo pedido nesse tablet precisa
+            // gerar uma chave nova, senão seria tratado como reenvio deste.
+            localStorage.removeItem('bigbig_idempotency_key');
+
             let tempo = 10;
             const el = document.getElementById('contagem');
             const interval = setInterval(() => {{

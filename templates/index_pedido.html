@@ -802,12 +802,15 @@
         <div class="alerta-erro">🚫 Esse nome não é permitido. Por favor, escolha outro.</div>
         {% elif erro == 'pedido_vazio' %}
         <div class="alerta-erro">🛒 Adicione ao menos um item antes de finalizar.</div>
+        {% elif erro == 'estoque_insuficiente' %}
+        <div class="alerta-erro">📦 Não há estoque suficiente{% if item_erro %} de "{{ item_erro }}"{% endif %} para finalizar esse pedido.</div>
         {% endif %}
 
         <div class="section-label">🍔 Escolha seu lanche</div>
 
         <div class="itens-lista">
             {% for item in itens %}
+            {% if item.counter|default(-1) != 0 %}
             <div class="item-card" data-nome="{{ item.nome }}" data-preco="{{ item.preco }}"
                 data-ingredientes='{{ item.ingredientes|tojson }}' onclick="prepararItem(this)">
                 <div>
@@ -816,6 +819,7 @@
                 </div>
                 <div class="add-badge">+</div>
             </div>
+            {% endif %}
             {% endfor %}
         </div>
 
@@ -836,6 +840,7 @@
 
             <div id="inputs-escondidos"></div>
             <input type="hidden" name="nome_cliente" id="nome_hidden">
+            <input type="hidden" name="idempotency_key" id="idempotency_key_hidden">
 
             <!-- Campo Nome -->
             <div class="nome-section">
@@ -959,6 +964,23 @@
         let carrinho = [];
         let itemAtual = null;
         let nomeDigitado = '';
+
+        // ── Idempotency Key ─────────────────────
+        // Gera uma chave única por pedido em andamento e guarda no
+        // localStorage. Se a rede cair e o mesmo POST for reenviado
+        // (retry do navegador/tablet ou reload manual), a chave que vai
+        // no form continua a mesma, então o servidor reconhece que é o
+        // mesmo pedido e não duplica.
+        function obterIdempotencyKey() {
+            let key = localStorage.getItem('bigbig_idempotency_key');
+            if (!key) {
+                key = (crypto.randomUUID ? crypto.randomUUID() : (Date.now() + '-' + Math.random().toString(36).slice(2)));
+                localStorage.setItem('bigbig_idempotency_key', key);
+            }
+            return key;
+        }
+
+        document.getElementById('idempotency_key_hidden').value = obterIdempotencyKey();
 
         // ── Teclado ──────────────────────────────
         function abrirTeclado() {

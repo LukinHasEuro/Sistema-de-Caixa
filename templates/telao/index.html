@@ -143,22 +143,125 @@
             padding: 32px 40px 40px;
         }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 20px;
+        /* Grids das colunas definidos abaixo em .coluna-grid */
+
+        /* ── Painéis (Em Preparo / Pronto) ── */
+        .paineis {
+            display: flex;
+            gap: 40px;
             max-width: 1400px;
             margin: 0 auto;
+            align-items: flex-start;
+        }
+
+        .coluna {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .coluna-preparo {
+            border-right: 1px solid rgba(255,255,255,0.07);
+            padding-right: 40px;
+        }
+
+        .coluna-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid;
+        }
+
+        .coluna-preparo .coluna-header {
+            border-color: rgba(255,208,0,0.35);
+        }
+
+        .coluna-pronto .coluna-header {
+            border-color: rgba(0,200,81,0.35);
+        }
+
+        .coluna-titulo {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(1.2rem, 2.6vw, 1.7rem);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        .coluna-preparo .coluna-titulo { color: var(--yellow); }
+        .coluna-pronto .coluna-titulo { color: var(--green); }
+
+        .coluna-contagem {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            font-size: 0.85rem;
+            min-width: 26px;
+            height: 26px;
+            padding: 0 8px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .coluna-preparo .coluna-contagem {
+            background: var(--yellow);
+            color: var(--dark);
+        }
+
+        .coluna-pronto .coluna-contagem {
+            background: var(--green);
+            color: #002510;
+        }
+
+        .coluna-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            align-content: start;
+        }
+
+        .coluna-vazia {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 140px;
+            color: rgba(255,255,255,0.15);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+            .paineis {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .coluna-preparo {
+                border-right: none;
+                padding-right: 0;
+                border-bottom: 1px solid rgba(255,255,255,0.07);
+                padding-bottom: 32px;
+                margin-bottom: 32px;
+            }
         }
 
         /* ── Cards ── */
         .card {
-            border-radius: 20px;
-            padding: 24px 20px;
+            border-radius: 14px;
+            padding: 14px 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 4px;
             position: relative;
             overflow: hidden;
             transition: transform 0.3s ease;
@@ -168,7 +271,7 @@
             content: '';
             position: absolute;
             inset: 0;
-            border-radius: 20px;
+            border-radius: 14px;
             opacity: 0.06;
             background: repeating-linear-gradient(
                 -45deg,
@@ -187,24 +290,24 @@
         }
 
         .status-preparo .card-icon {
-            font-size: 2rem;
+            font-size: 1.3rem;
             animation: flamePulse 1.2s ease-in-out infinite;
         }
 
 		.status-preparo .nome-cliente {
-			font-size: clamp(0.85rem, 2vw, 1rem);
+			font-size: clamp(0.65rem, 1.4vw, 0.8rem);
 			font-weight: 900;
 			color: rgba(255,255,255,0.55);
 			text-transform: uppercase;
-			letter-spacing: 2px;
+			letter-spacing: 1px;
 		}
 
 .status-pronto .nome-cliente {
-    font-size: clamp(0.85rem, 2vw, 1rem);
+    font-size: clamp(0.65rem, 1.4vw, 0.8rem);
     font-weight: 900;
     color: rgba(255,255,255,0.85);
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
 }
 
         @keyframes flamePulse {
@@ -214,27 +317,27 @@
 
         .status-preparo .label {
             color: var(--yellow);
-            font-size: 0.7rem;
+            font-size: 0.6rem;
             font-weight: 900;
-            letter-spacing: 4px;
+            letter-spacing: 2px;
             text-transform: uppercase;
         }
 
         .status-preparo .codigo {
             font-family: 'Bangers', cursive;
-            font-size: clamp(3.5rem, 8vw, 5.5rem);
+            font-size: clamp(2.2rem, 5.5vw, 3.4rem);
             color: var(--yellow);
-            text-shadow: 3px 3px 0 var(--red-dark);
-            letter-spacing: 4px;
+            text-shadow: 2px 2px 0 var(--red-dark);
+            letter-spacing: 3px;
             line-height: 1;
         }
 
         .status-preparo .status-bar {
             width: 100%;
-            height: 4px;
+            height: 3px;
             background: rgba(255,208,0,0.15);
             border-radius: 2px;
-            margin-top: 4px;
+            margin-top: 2px;
             overflow: hidden;
         }
 
@@ -265,7 +368,7 @@
         }
 
         .status-pronto .card-icon {
-            font-size: 2rem;
+            font-size: 1.3rem;
             animation: checkBounce 2s ease-in-out infinite;
         }
 
@@ -276,31 +379,31 @@
 
         .status-pronto .label {
             color: var(--green);
-            font-size: 0.7rem;
+            font-size: 0.6rem;
             font-weight: 900;
-            letter-spacing: 4px;
+            letter-spacing: 2px;
             text-transform: uppercase;
         }
 
         .status-pronto .codigo {
             font-family: 'Bangers', cursive;
-            font-size: clamp(3.5rem, 8vw, 5.5rem);
+            font-size: clamp(2.2rem, 5.5vw, 3.4rem);
             color: white;
-            text-shadow: 3px 3px 0 var(--green-dark);
-            letter-spacing: 4px;
+            text-shadow: 2px 2px 0 var(--green-dark);
+            letter-spacing: 3px;
             line-height: 1;
         }
 
         .status-pronto .retire-badge {
             background: var(--green);
             color: #002510;
-            font-size: 0.7rem;
+            font-size: 0.6rem;
             font-weight: 900;
-            letter-spacing: 2px;
+            letter-spacing: 1px;
             text-transform: uppercase;
-            padding: 5px 14px;
+            padding: 3px 10px;
             border-radius: 20px;
-            margin-top: 4px;
+            margin-top: 2px;
         }
 
         /* ── Estado Vazio ── */
@@ -389,28 +492,58 @@
 
     <div class="grid-wrapper">
         {% if pedidos %}
-        <div class="grid">
-            {% for p in pedidos %}
-            <div class="card {% if p.status == 'em_preparo' %}status-preparo{% else %}status-pronto{% endif %}">
-                {% if p.status == 'em_preparo' %}
-					<div class="card-icon">🔥</div>
-					<div class="label">Preparando</div>
-					<div class="codigo">{{ p.codigo }}</div>
-					{% if p.nome_cliente %}
-					<div class="nome-cliente">{{ p.nome_cliente }}</div>
-					{% endif %}
-					<div class="status-bar"><div class="status-bar-fill"></div></div>
-					{% else %}
-					<div class="card-icon">✅</div>
-					<div class="label">Pedido Pronto</div>
-					<div class="codigo">{{ p.codigo }}</div>
-					{% if p.nome_cliente %}
-					<div class="nome-cliente">{{ p.nome_cliente }}</div>
-			{% endif %}
-    <div class="retire-badge">⬆ Retire no balcão</div>
-{% endif %}
+        {% set preparando = pedidos | selectattr('status', 'equalto', 'em_preparo') | list %}
+        {% set prontos = pedidos | rejectattr('status', 'equalto', 'em_preparo') | list %}
+        <div class="paineis">
+
+            <div class="coluna coluna-preparo">
+                <div class="coluna-header">
+                    <span class="coluna-titulo">🔥 Em Preparo</span>
+                    <span class="coluna-contagem">{{ preparando|length }}</span>
+                </div>
+                {% if preparando %}
+                <div class="coluna-grid">
+                    {% for p in preparando %}
+                    <div class="card status-preparo">
+                        <div class="card-icon">🔥</div>
+                        <div class="label">Preparando</div>
+                        <div class="codigo">{{ p.codigo }}</div>
+                        {% if p.nome_cliente %}
+                        <div class="nome-cliente">{{ p.nome_cliente }}</div>
+                        {% endif %}
+                        <div class="status-bar"><div class="status-bar-fill"></div></div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="coluna-vazia">Nenhum pedido em preparo</div>
+                {% endif %}
             </div>
-            {% endfor %}
+
+            <div class="coluna coluna-pronto">
+                <div class="coluna-header">
+                    <span class="coluna-titulo">✅ Pronto p/ Retirar</span>
+                    <span class="coluna-contagem">{{ prontos|length }}</span>
+                </div>
+                {% if prontos %}
+                <div class="coluna-grid">
+                    {% for p in prontos %}
+                    <div class="card status-pronto">
+                        <div class="card-icon">✅</div>
+                        <div class="label">Pedido Pronto</div>
+                        <div class="codigo">{{ p.codigo }}</div>
+                        {% if p.nome_cliente %}
+                        <div class="nome-cliente">{{ p.nome_cliente }}</div>
+                        {% endif %}
+                        <div class="retire-badge">⬆ Retire no balcão</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="coluna-vazia">Nenhum pedido pronto</div>
+                {% endif %}
+            </div>
+
         </div>
         {% else %}
         <div class="empty-state">

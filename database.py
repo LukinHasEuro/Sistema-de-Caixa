@@ -20,8 +20,18 @@ def init_db():
             metodo_pagamento TEXT,
             total REAL DEFAULT 0,
             criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
-            pronto_em DATETIME
+            pronto_em DATETIME,
+            idempotency_key TEXT
         )
+    """)
+
+
+    # Garante que a mesma idempotency_key nunca gere dois pedidos, mesmo
+    # em caso de duas requisições concorrentes (proteção contra corrida).
+    cur.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_pedidos_idempotency_key
+        ON pedidos(idempotency_key)
+        WHERE idempotency_key IS NOT NULL
     """)
 
     cur.execute("""
