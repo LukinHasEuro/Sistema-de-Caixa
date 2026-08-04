@@ -46,6 +46,19 @@ def init_db():
         )
     """)
 
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sessoes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            token_acesso TEXT UNIQUE NOT NULL,
+            token_refresh TEXT UNIQUE NOT NULL,
+            expira_em DATETIME NOT NULL,
+            refresh_expira_em DATETIME NOT NULL,
+            criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
+            ip_address TEXT,
+            user_agent TEXT
+        )
+    """)
+
     conn.commit()
     conn.close()
     print("Banco de dados inicializado.")

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Big Big Lanches — Acesso Restrito</title>
+    <style>
+        @font-face {
+            font-family: 'Bangers';
+            src: url('/static/fonts/Bangers-Regular.ttf') format('truetype');
+            font-weight: 400;
+        }
+        @font-face {
+            font-family: 'Nunito';
+            src: url('/static/fonts/Nunito-Bold.ttf') format('truetype');
+            font-weight: 700;
+        }
+        @font-face {
+            font-family: 'Nunito';
+            src: url('/static/fonts/Nunito-ExtraBold.ttf') format('truetype');
+            font-weight: 800;
+        }
+        @font-face {
+            font-family: 'Nunito';
+            src: url('/static/fonts/Nunito-Black.ttf') format('truetype');
+            font-weight: 900;
+        }
+
+        :root {
+            --red: #c8000a;
+            --red-dark: #8c0007;
+            --yellow: #FFD000;
+            --yellow-dark: #e6a800;
+            --dark: #0e0001;
+            --card-bg: #1a0102;
+            --card-border: rgba(200,0,10,0.25);
+            --green: #00c851;
+            --green-dark: #009940;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: var(--dark);
+            color: white;
+            font-family: 'Nunito', 'Arial Black', sans-serif;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(ellipse at 10% 20%, rgba(200,0,10,0.14) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(255,208,0,0.07) 0%, transparent 50%);
+        }
+
+        .top-stripe, .bottom-stripe {
+            height: 6px;
+            background: linear-gradient(90deg, var(--red-dark), var(--yellow), var(--red), var(--yellow), var(--red-dark));
+            background-size: 300% 100%;
+            animation: stripeMove 4s linear infinite;
+            flex-shrink: 0;
+        }
+        .bottom-stripe { animation-direction: reverse; }
+
+        @keyframes stripeMove {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 300% 0%; }
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 360px;
+            background: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 22px;
+            padding: 36px 30px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+            animation: cardEntrada 0.4s cubic-bezier(0.34, 1.2, 0.64, 1) both;
+        }
+
+        @keyframes cardEntrada {
+            from { transform: scale(0.95) translateY(10px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .lock-icon {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 4px 12px rgba(255,208,0,0.2));
+        }
+
+        .brand-name {
+            font-family: 'Bangers', 'Impact', cursive;
+            font-size: clamp(1.8rem, 6vw, 2.4rem);
+            letter-spacing: 4px;
+            color: var(--yellow);
+            text-shadow: 2px 2px 0 var(--red-dark);
+            text-align: center;
+            line-height: 1;
+        }
+
+        .brand-sub {
+            text-align: center;
+            font-size: 0.65rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
+            margin-top: 4px;
+            margin-bottom: 28px;
+        }
+
+        .campo {
+            margin-bottom: 18px;
+        }
+
+        .campo label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 8px;
+        }
+
+        .campo input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1.5px solid rgba(255,208,0,0.25);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.03);
+            color: white;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .campo input:focus {
+            outline: none;
+            border-color: var(--yellow);
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 0 12px rgba(255,208,0,0.15);
+        }
+
+        .campo input::placeholder {
+            color: rgba(255,255,255,0.18);
+        }
+
+        .alerta-erro {
+            background: rgba(200,0,10,0.15);
+            border: 1px solid rgba(200,0,10,0.4);
+            color: #ff7373;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .btn-entrar {
+            width: 100%;
+            background: linear-gradient(135deg, var(--yellow), var(--yellow-dark));
+            color: var(--dark);
+            border: none;
+            padding: 15px;
+            font-family: 'Bangers', 'Impact', cursive;
+            font-size: 1.15rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--yellow-dark), 0 8px 20px rgba(255,208,0,0.2);
+            transition: all 0.12s ease;
+        }
+
+        .btn-entrar:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--yellow-dark), 0 3px 10px rgba(255,208,0,0.15);
+        }
+
+        .rodape-info {
+            text-align: center;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.15);
+            margin-top: 22px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-stripe"></div>
+
+    <div class="main">
+        <div class="login-card">
+            <div class="lock-icon">🔐</div>
+            <div class="brand-name">Big Big Lanches</div>
+            <div class="brand-sub">Acesso Restrito</div>
+
+            {% if erro %}
+            <div class="alerta-erro">⚠️ {{ erro }}</div>
+            {% endif %}
+
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <div class="campo">
+                    <label for="senha">Senha de acesso</label>
+                    <input type="password" id="senha" name="senha" placeholder="••••••••" autofocus required>
+                </div>
+
+                <button type="submit" class="btn-entrar">Entrar</button>
+            </form>
+
+            <div class="rodape-info">🛡️ Conexão restrita à equipe · rede local</div>
+        </div>
+    </div>
+
+    <div class="bottom-stripe"></div>
+
+</body>
+</html>
