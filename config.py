@@ -12,7 +12,7 @@ PORT = 5000
 # ambiente (ex: `set BIGBIG_ADMIN_SENHA=...` antes de rodar o .exe),
 # sem precisar editar este arquivo nem recompilar. Se a variável não
 # existir, usa o valor padrão abaixo
-ADMIN_SENHA = os.environ.get("BIGBIG_ADMIN_SENHA", "SenhaTempEssa")
+ADMIN_SENHA = os.environ.get("BIGBIG_ADMIN_SENHA", "Bungas_Fafas")
 SECRET_KEY = os.environ.get("BIGBIG_SECRET_KEY", "Th1gasNKai0Equalt0BlackHoles")
 
 # Tempo de vida dos tokens de sessão
