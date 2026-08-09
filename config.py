@@ -14,7 +14,6 @@ PORT = 5000
 # existir, usa o valor padrão abaixo
 ADMIN_SENHA = os.environ.get("BIGBIG_ADMIN_SENHA", "Bungas_Fafas")
 SECRET_KEY = os.environ.get("BIGBIG_SECRET_KEY", "Th1gasNKai0Equalt0BlackHoles")
-
 # Tempo de vida dos tokens de sessão
 ACCESS_TOKEN_MINUTOS = 180
 REFRESH_TOKEN_DIAS = 3

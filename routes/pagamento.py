@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect
 from database import get_connection
 from utils.codigo import gerar_codigo
-from utils.qr import gerar_qr
+# from utils.qr import gerar_qr
 from utils.print import imprimir_codigo
 from utils.export_utils import salvar_backup_excel
 import time
@@ -15,11 +15,11 @@ def pix(pedido_id):
     conn.close()
 
     valor_total = pedido[0] if pedido else 0
-    qr = gerar_qr(f"PIX_FAKE_PEDIDO_{pedido_id}", pedido_id)
+#    qr = gerar_qr(f"PIX_FAKE_PEDIDO_{pedido_id}", pedido_id)
 
     return render_template("pagamento/pix.html",
                            pedido_id=pedido_id,
-                           qr=qr,
+#                           qr=qr,
                            valor=valor_total)
 
 @pagamento_bp.route("/dinheiro/<int:pedido_id>")

@@ -3,6 +3,8 @@ from database import init_db
 from routes.pagamento import pagamento_bp
 from routes.telao import telao_bp
 from routes.admin import admin_bp
+from routes.rede import rede_bp
+from flask import request, abort
 # from routes.nomes_proibidos import nome_valido
 import os
 import config
@@ -24,6 +26,7 @@ app.register_blueprint(pagamento_bp)
 app.register_blueprint(telao_bp)
 app.register_blueprint(admin_bp)
 app.register_blueprint(auth_bp)
+app.register_blueprint(rede_bp)
 
 # Prefixos que NÃO exigem login — tudo o mais no site passa pela checagem.
 ROTAS_PUBLICAS = (
@@ -57,7 +60,6 @@ def exigir_login():
 
     return redirect(f"/auth/login?next={request.path}")
 
-
 @app.after_request
 def aplicar_novo_access_token(response):
     if "novo_access_token" in session:
@@ -67,7 +69,6 @@ def aplicar_novo_access_token(response):
             httponly=True, secure=config.COOKIE_SECURE, samesite="Lax",
         )
     return response
-
 
 @app.route("/")
 def index():

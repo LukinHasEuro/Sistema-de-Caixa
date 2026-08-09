@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Big Lanches — Rede</title>
+    <style>
+        @font-face {
+            font-family: 'Bangers';
+            src: url('/static/fonts/Bangers-Regular.ttf') format('truetype');
+            font-weight: 400;
+        }
+        @font-face {
+            font-family: 'Nunito';
+            src: url('/static/fonts/Nunito-Bold.ttf') format('truetype');
+            font-weight: 700;
+        }
+        @font-face {
+            font-family: 'Nunito';
+            src: url('/static/fonts/Nunito-ExtraBold.ttf') format('truetype');
+            font-weight: 800;
+        }
+        @font-face {
+            font-family: 'Nunito';
+            src: url('/static/fonts/Nunito-Black.ttf') format('truetype');
+            font-weight: 900;
+        }
+
+        :root {
+            --red: #c8000a;
+            --red-dark: #8c0007;
+            --yellow: #FFD000;
+            --yellow-dark: #e6a800;
+            --dark: #0e0001;
+            --card-bg: #1a0102;
+            --green: #00c851;
+            --green-dark: #009940;
+            --danger: #ff4d4d;
+            --blue: #3b9eff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', 'Arial Black', sans-serif;
+            background: var(--dark);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(ellipse at 10% 20%, rgba(200,0,10,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(255,208,0,0.06) 0%, transparent 50%);
+        }
+
+        .top-stripe, .bottom-stripe {
+            height: 6px;
+            background: linear-gradient(90deg, var(--red-dark), var(--yellow), var(--red), var(--yellow), var(--red-dark));
+            background-size: 300% 100%;
+            animation: stripeMove 4s linear infinite;
+        }
+        .bottom-stripe { animation-direction: reverse; }
+
+        @keyframes stripeMove {
+            0%   { background-position: 0% 0%; }
+            100% { background-position: 300% 0%; }
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 40px;
+            border-bottom: 1px solid rgba(200,0,10,0.25);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .brand-name {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(1.4rem, 3vw, 2rem);
+            letter-spacing: 4px;
+            color: var(--yellow);
+            text-shadow: 2px 2px 0 var(--red-dark);
+            line-height: 1;
+        }
+
+        .brand-sub {
+            font-size: 0.6rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.25);
+            margin-top: 2px;
+        }
+
+        .header-title {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(1.2rem, 3vw, 1.7rem);
+            letter-spacing: 4px;
+            color: white;
+            text-shadow: 2px 2px 0 var(--red);
+        }
+
+        .btn-voltar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: 0.18s;
+        }
+        .btn-voltar:hover { background: rgba(255,255,255,0.09); color: white; }
+
+        .main {
+            flex: 1;
+            padding: 32px 40px 40px;
+            max-width: 1150px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .aviso {
+            background: rgba(255,208,0,0.06);
+            border: 1px solid rgba(255,208,0,0.2);
+            border-left: 4px solid var(--yellow);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.55);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .aviso-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(200,0,10,0.2);
+            border-radius: 18px;
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        }
+        .stat-card.verde::before   { background: var(--green); }
+        .stat-card.azul::before    { background: var(--blue); }
+        .stat-label {
+            font-size: 0.62rem; font-weight: 900; letter-spacing: 3px;
+            text-transform: uppercase; color: rgba(255,255,255,0.35);
+        }
+        .stat-valor { font-family: 'Bangers', cursive; font-size: 2.1rem; letter-spacing: 1px; line-height: 1; }
+        .stat-card.verde .stat-valor    { color: var(--green); }
+        .stat-card.azul .stat-valor     { color: var(--blue); }
+
+        /* Painel / tabela */
+        .painel {
+            background: var(--card-bg);
+            border: 1px solid rgba(200,0,10,0.2);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+        .painel-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; border-bottom: 1px solid rgba(200,0,10,0.25);
+            gap: 10px; flex-wrap: wrap;
+        }
+        .painel-header h3 { font-family: 'Bangers', cursive; letter-spacing: 2px; font-size: 1.1rem; color: var(--yellow); }
+
+        .btn-atualizar {
+            background: rgba(59,158,255,0.1);
+            border: 1px solid rgba(59,158,255,0.3);
+            color: var(--blue);
+            padding: 9px 16px;
+            font-weight: 800;
+            font-size: 0.78rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .btn-atualizar:hover { background: rgba(59,158,255,0.18); }
+        .btn-atualizar:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        thead th {
+            text-align: left; padding: 10px 18px; font-size: 0.68rem;
+            text-transform: uppercase; letter-spacing: 1px; font-weight: 900;
+            color: rgba(255,255,255,0.3); border-bottom: 1px solid rgba(200,0,10,0.2);
+            white-space: nowrap;
+        }
+        tbody td { padding: 12px 18px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+        tbody tr:hover { background: rgba(255,255,255,0.02); }
+        .mono { font-family: 'Courier New', monospace; color: rgba(255,255,255,0.55); font-size: 0.8rem; }
+
+        .pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+        }
+        .pill .dot { width: 6px; height: 6px; border-radius: 50%; }
+        .pill-ativo { background: rgba(0,200,81,0.1); color: var(--green); }
+        .pill-ativo .dot { background: var(--green); }
+        .pill-gateway { background: rgba(255,208,0,0.1); color: var(--yellow); }
+
+        .nome-campo { display: flex; align-items: center; gap: 8px; }
+        .nome-input {
+            background: #110001; border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px; padding: 7px 10px; color: white;
+            font-size: 0.82rem; width: 140px;
+        }
+        .nome-input:focus { outline: none; border-color: var(--yellow); }
+        .nome-estado { font-size: 0.65rem; color: rgba(255,255,255,0.25); min-width: 60px; }
+        .nome-estado[data-estado="salvando"] { color: var(--yellow); }
+        .nome-estado[data-estado="salvo"] { color: var(--green); }
+        .nome-estado[data-estado="erro"] { color: var(--danger); }
+
+        .estado-vazio, .estado-carregando, .estado-erro {
+            padding: 40px 20px; text-align: center; color: rgba(255,255,255,0.35);
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+        }
+		.estado-vazio[hidden], .estado-carregando[hidden], .estado-erro[hidden] { display: none; }
+        .spinner {
+            width: 22px; height: 22px; border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--yellow);
+            animation: girar 0.8s linear infinite;
+        }
+        @keyframes girar { to { transform: rotate(360deg); } }
+
+        .toast-wrap {
+            position: fixed; bottom: 20px; right: 20px;
+            display: flex; flex-direction: column; gap: 8px; z-index: 999;
+        }
+        .toast {
+            background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1);
+            border-left: 4px solid var(--yellow); color: white;
+            padding: 12px 16px; border-radius: 10px; font-size: 0.82rem; font-weight: 700;
+            max-width: 300px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            animation: entrar 0.2s ease;
+        }
+        .toast[data-tipo="erro"] { border-left-color: var(--danger); }
+        .toast[data-tipo="sucesso"] { border-left-color: var(--green); }
+        @keyframes entrar { from { opacity:0; transform:translateY(8px);} to {opacity:1; transform:translateY(0);} }
+    </style>
+</head>
+<body>
+
+    <div class="top-stripe"></div>
+
+    <header>
+        <div>
+            <div class="brand-name">Big Big Lanches</div>
+            <div class="brand-sub">Administração</div>
+        </div>
+        <div class="header-title">📡 Dispositivos na Rede</div>
+        <a href="/admin" class="btn-voltar">← Voltar</a>
+    </header>
+
+    <div class="main">
+
+        <div class="aviso">
+            <span class="aviso-icon">💡</span>
+            <span>
+                Os dispositivos são descobertos via varredura ARP na rede local, não depende do
+                roteador.
+            </span>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card verde">
+                <span class="stat-label">Ativos</span>
+                <span class="stat-valor" id="stat-ativos">—</span>
+            </div>
+            <div class="stat-card azul">
+                <span class="stat-label">Total detectado</span>
+                <span class="stat-valor" id="stat-total">—</span>
+            </div>
+        </div>
+
+        <div class="painel">
+            <div class="painel-header">
+                <h3>Dispositivos conectados</h3>
+                <button class="btn-atualizar" id="btn-atualizar" type="button">↻ Escanear rede</button>
+            </div>
+
+            <div id="estado-carregando" class="estado-carregando">
+                <span class="spinner"></span>
+                <p>Escaneando a rede...</p>
+            </div>
+
+            <div id="estado-vazio" class="estado-vazio" hidden>
+                <p>Nenhum dispositivo encontrado.</p>
+            </div>
+
+            <div id="estado-erro" class="estado-erro" hidden>
+                <p id="estado-erro-msg">Não foi possível escanear a rede.</p>
+            </div>
+
+            <div style="overflow-x:auto;">
+                <table id="tabela-dispositivos" hidden>
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Nome</th>
+                            <th>Fabricante</th>
+                            <th>Modelo / Host</th>
+                            <th>MAC</th>
+                            <th>IP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-dispositivos"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="bottom-stripe"></div>
+    <div class="toast-wrap" id="toast-wrap"></div>
+
+    <script>
+        const tbody           = document.getElementById('tbody-dispositivos');
+        const tabela           = document.getElementById('tabela-dispositivos');
+        const estadoCarregando = document.getElementById('estado-carregando');
+        const estadoVazio     = document.getElementById('estado-vazio');
+        const estadoErro       = document.getElementById('estado-erro');
+        const estadoErroMsg   = document.getElementById('estado-erro-msg');
+        const btnAtualizar     = document.getElementById('btn-atualizar');
+
+        let temporizadoresNome = {};
+
+        function mostrarToast(mensagem, tipo = 'info') {
+            const wrap = document.getElementById('toast-wrap');
+            const el = document.createElement('div');
+            el.className = 'toast';
+            el.dataset.tipo = tipo;
+            el.textContent = mensagem;
+            wrap.appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+
+        function setEstado(estado) {
+            estadoCarregando.hidden = estado !== 'carregando';
+            estadoVazio.hidden     = estado !== 'vazio';
+            estadoErro.hidden       = estado !== 'erro';
+            tabela.hidden           = estado !== 'ok';
+        }
+
+        function atualizarStats(dispositivos) {
+            document.getElementById('stat-ativos').textContent = dispositivos.length;
+            document.getElementById('stat-total').textContent = dispositivos.length;
+        }
+
+        function escapar(texto) {
+            const div = document.createElement('div');
+            div.textContent = texto || '';
+            return div.innerHTML;
+        }
+
+        function criarLinha(d) {
+            const tr = document.createElement('tr');
+
+            tr.innerHTML = `
+                <td>
+                    ${d.gateway
+                        ? '<span class="pill pill-gateway">🌐 Roteador</span>'
+                        : '<span class="pill pill-ativo"><span class="dot"></span>Ativo</span>'
+                    }
+                </td>
+                <td>
+                    <div class="nome-campo">
+                        <input type="text" class="nome-input" value="${escapar(d.nome)}" placeholder="Nomear..." maxlength="40" ${d.gateway ? 'disabled' : ''}>
+                        <span class="nome-estado"></span>
+                    </div>
+                </td>
+                <td>${d.fabricante ? escapar(d.fabricante) : '<span style="color:rgba(255,255,255,0.25)">Não identificado</span>'}</td>
+                <td>${d.modelo ? escapar(d.modelo) : '<span style="color:rgba(255,255,255,0.25)">—</span>'}</td>
+                <td class="mono">${d.mac}</td>
+                <td class="mono">${d.ip}</td>
+            `;
+
+            const nomeInput = tr.querySelector('.nome-input');
+            const nomeEstado = tr.querySelector('.nome-estado');
+            if (!d.gateway) {
+                nomeInput.addEventListener('input', () => agendarSalvarNome(d.mac, nomeInput.value, nomeEstado));
+            }
+
+            return tr;
+        }
+
+        function agendarSalvarNome(mac, nome, estadoEl) {
+            clearTimeout(temporizadoresNome[mac]);
+            estadoEl.dataset.estado = '';
+            estadoEl.textContent = '';
+
+            temporizadoresNome[mac] = setTimeout(async () => {
+                estadoEl.dataset.estado = 'salvando';
+                estadoEl.textContent = 'Salvando...';
+                try {
+                    const resp = await fetch(`/admin/rede/dispositivos/${encodeURIComponent(mac)}/nome`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ nome }),
+                    });
+                    if (!resp.ok) throw new Error('Falha ao salvar');
+                    estadoEl.dataset.estado = 'salvo';
+                    estadoEl.textContent = 'Salvo';
+                    setTimeout(() => { estadoEl.textContent = ''; }, 1500);
+                } catch (erro) {
+                    estadoEl.dataset.estado = 'erro';
+                    estadoEl.textContent = 'Erro';
+                    mostrarToast('Não foi possível salvar o nome.', 'erro');
+                }
+            }, 600);
+        }
+
+        async function carregarDispositivos() {
+            setEstado('carregando');
+            btnAtualizar.disabled = true;
+            try {
+                const resp = await fetch('/admin/rede/dispositivos');
+                const dados = await resp.json();
+
+                if (!resp.ok) {
+                    throw new Error(dados.erro || 'Erro ao escanear a rede.');
+                }
+
+                if (!dados.length) {
+                    setEstado('vazio');
+                    atualizarStats([]);
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                dados.forEach(d => tbody.appendChild(criarLinha(d)));
+                setEstado('ok');
+                atualizarStats(dados);
+            } catch (erro) {
+                estadoErroMsg.textContent = erro.message;
+                setEstado('erro');
+            } finally {
+                btnAtualizar.disabled = false;
+            }
+        }
+
+        btnAtualizar.addEventListener('click', carregarDispositivos);
+        carregarDispositivos();
+    </script>
+</body>
+</html>
