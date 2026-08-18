@@ -1,6 +1,8 @@
 # Ambiente virtual
 venv/
 
+# Build
+dist/
 # Cache do Python
 __pycache__/
 *.pyc
