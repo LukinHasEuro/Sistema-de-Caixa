@@ -242,6 +242,11 @@
             color: var(--yellow);
             border: 1px solid rgba(255,208,0,0.25);
         }
+		.metodo-cartao {
+			background: rgba(155,89,255,0.12);
+			color: #b98cff;
+			border: 1px solid rgba(155,89,255,0.3);
+		}
 
         .total-card {
             font-family: 'Bangers', cursive;
@@ -429,9 +434,9 @@
                         {% endif %}
                     </div>
                     <div class="card-header-right">
-                        <span class="metodo-tag {% if p.metodo_pagamento == 'pix' %}metodo-pix{% else %}metodo-dinheiro{% endif %}">
-                            {% if p.metodo_pagamento == 'pix' %}📱 PIX{% else %}💵 Dinheiro{% endif %}
-                        </span>
+                        <span class="metodo-tag {% if p.metodo_pagamento == 'pix' %}metodo-pix{% elif p.metodo_pagamento == 'cartao' %}metodo-cartao{% else %}metodo-dinheiro{% endif %}">
+							{% if p.metodo_pagamento == 'pix' %}📱 PIX{% elif p.metodo_pagamento == 'cartao' %}💳 Cartão{% else %}💵 Dinheiro{% endif %}
+						</span>
                         <span class="total-card">R$ {{ "%.2f"|format(p.total|float) }}</span>
                     </div>
                 </div>

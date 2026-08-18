@@ -10,7 +10,7 @@ def cozinha():
 
     pedidos_rows = conn.execute(
         """
-        SELECT id, codigo, total, nome_cliente
+        SELECT id, codigo, total, nome_cliente, metodo_pagamento
         FROM pedidos
         WHERE status = 'em_preparo'
         ORDER BY id
@@ -41,6 +41,7 @@ def cozinha():
             'codigo': pedido['codigo'],
             'total': pedido['total'],
             'nome_cliente': pedido['nome_cliente'] or '',
+            'metodo_pagamento': pedido['metodo_pagamento'],
             'itens': itens_processados
         })
 
