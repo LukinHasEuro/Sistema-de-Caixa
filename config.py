@@ -7,13 +7,13 @@ DATABASE_PATH = os.path.join(BASE_DIR, "instance", "database.db")
 HOST = "0.0.0.0"
 PORT = 5000
 
-# ── Autenticação (login preventivo) ────────────────────────────
+# ── Autenticação ──────────────────────────────────────────────────
 # A senha e a chave de sessão podem ser definidas por variável de
 # ambiente (ex: `set BIGBIG_ADMIN_SENHA=...` antes de rodar o .exe),
 # sem precisar editar este arquivo nem recompilar. Se a variável não
 # existir, usa o valor padrão abaixo
 ADMIN_SENHA = os.environ.get("BIGBIG_ADMIN_SENHA", "Bungas_Fafas")
-SECRET_KEY = os.environ.get("BIGBIG_SECRET_KEY", "Th1gasNKai0Equalt0BlackHoles")
+SECRET_KEY = os.environ.get("BIGBIG_SECRET_KEY", "ThigasAndKaio")
 # Tempo de vida dos tokens de sessão
 ACCESS_TOKEN_MINUTOS = 180
 REFRESH_TOKEN_DIAS = 3
